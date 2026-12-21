@@ -1,0 +1,31 @@
+# Ephemeral local AI session memory (never committed to Git)
+.context/
+.superpowers/
+CLAUDE.local.md
+
+# Secrets, credentials, and environment variables
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json
+
+# Infrastructure & Terraform state (DevSecOps hygiene)
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!*.tfvars.example
+
+# Python / OS / Editor artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+Thumbs.db
+*.swp
+*~
