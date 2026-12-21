@@ -15,7 +15,7 @@ Master blueprint and complete case study for bootstrapping, enriching, and opera
 Empirical research and official 2025–2026 specifications across leading AI coding agents converge on four core engineering findings:
 
 1. **The Context Bloat Paradox (ETH Zurich, 2026 — `arXiv:2602.11988`):** The study *"Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?"* demonstrated that sprawling or auto-generated repository context files **inflate token consumption by over 20%** while **reducing task success rates**. Restating facts the agent easily discovers by inspecting the repository (`src/`, `tests/`, standard `package.json` or `pom.xml` scripts) triggers attention dilution and *over-obedience*.
-2. **The Bonsai Rule (Capture Only What Is Non-Obvious):** A high-signal `AGENTS.md` stays strictly between **45 and 75 lines** (< 4 KB), recording exclusively **domain invariants**, **architectural boundaries**, **DevSecOps guardrails**, **non-obvious wrapper/flag commands**, and **conditional context pointers**.
+2. **The Bonsai Rule (Capture Only What Is Non-Obvious):** A high-signal `AGENTS.md` stays strictly **≤ 75 lines** (< 4 KB), with no artificial minimum — simple projects may need only 20–35 lines. It records exclusively **domain invariants**, **architectural boundaries**, **DevSecOps guardrails**, **non-obvious wrapper/flag commands**, and **conditional context pointers**.
 3. **Progressive Disclosure & Context Pointers:** Deep architectural topologies, Architecture Decision Records (ADRs), and domain glossaries do not belong in every turn's system prompt. They live under `docs/` and are loaded by the agent **only when an explicit pointer trigger fires**.
 4. **Positive Framing & Risk-Tiered Autonomy:** Long lists of vague prohibitions prime the forbidden behavior inside the model's attention window, while blanket human-confirmation freezes (*"summarize in 3 lines and wait for confirmation before editing"*) paralyze subagents and autonomous runs. Target behaviors are phrased positively, reserving mandatory human checkpoints strictly for high-risk or destructive operations.
 
@@ -58,7 +58,7 @@ When switching between AI agents on the **same local machine and workspace direc
 
 ```text
 your-project/
-├── AGENTS.md                 # [GIT] Bonsai Core (45–75 lines) tailored to the project's exact stack
+├── AGENTS.md                 # [GIT] Bonsai Core (≤ 75 lines, < 4 KB) tailored to the project's exact stack
 ├── .gitignore                # [GIT] Blocks .context/, secrets (.env*), private keys, and *.tfstate*
 ├── docs/                     # [GIT] PERMANENT Memory — evolves with the codebase and merges via PR to main
 │   ├── ARCHITECTURE.md       # Module boundaries, external integrations, required env vars, SLOs/FinOps
@@ -71,10 +71,10 @@ your-project/
 
 ### Context Budgets & Structural Golden Rules
 
-1. **`AGENTS.md` (45–75 lines, < 4 KB):** Injected on every turn. Zero obvious directory maps, zero academic citations, and zero rules for unused technologies.
+1. **`AGENTS.md` (≤ 75 lines, < 4 KB):** Injected on every turn. Zero obvious directory maps, zero academic citations, and zero rules for unused technologies.
 2. **`docs/` (Git-Tracked):** Delivered via Pull Requests to enrich `main` permanently. Read **on demand** when triggered by `AGENTS.md` context pointers.
 3. **`.context/` (Git-Ignored):** Shared across Antigravity, Claude Code, Codex, and OpenCode directly on local disk. Keeps `main` and PR diffs 100% free of transient debugging notes.
-4. **Contingency Note (Cloud-Only Agents & Monorepos):** If handing off to a remote cloud sandbox without local disk access, push a temporary branch/stash or paste `.context/STATE.md` into the PR/issue comment. If a simple repository grows into a monorepo (`apps/web`, `services/api`), keep repo-wide guardrails in the root `AGENTS.md` and add a lean (< 40 lines) package-level `AGENTS.md` only where build/test commands diverge.
+4. **Contingency Note (Cloud-Only Agents & Monorepos):** If handing off to a remote cloud sandbox without local disk access, push a temporary branch/stash or paste `.context/STATE.md` into the PR/issue comment — **redacting any secrets, tokens, personal data, or sensitive local environment details first**. If a simple repository grows into a monorepo (`apps/web`, `services/api`), keep repo-wide guardrails in the root `AGENTS.md` and add a lean (< 40 lines) package-level `AGENTS.md` only where build/test commands diverge.
 
 ---
 
@@ -351,7 +351,7 @@ Read the Meta-Kit at /path/to/kit-contexto-multi-ai-tools/kit-contexto-multi-ai-
 
 Mandatory generation rules:
 1. Verify current stable releases for runtimes, base images, and GitHub Actions against authoritative live sources first (Freshness Gate).
-2. Create only `AGENTS.md` at the repository root (zero symlinks), merging strictly the Stack Overlays matching our real stack and calibrating the output between 45 and 75 lines (< 4 KB), with zero academic citations and zero unfilled placeholders.
+2. Create only `AGENTS.md` at the repository root (zero symlinks), merging strictly the Stack Overlays matching our real stack and keeping the output **≤ 75 lines** (< 4 KB) with no artificial minimum, zero academic citations, and zero unfilled placeholders.
 3. Create `docs/ARCHITECTURE.md` tailored to our system boundaries, `docs/DECISIONS.md` only if a real architectural trade-off already exists, and `docs/GLOSSARY.md` if core domain terms are established.
 4. Configure `.gitignore` with DevSecOps hygiene (including `.context/`, `.env*`, `CLAUDE.local.md`, private keys, and `*.tfstate*`) and initialize `.context/STATE.md` (< 60 lines) and `.context/PLAN.md` for our initial deliverable.
 ```
@@ -388,7 +388,7 @@ Execute the exact next step recorded in `.context/STATE.md` directly—only paus
 | Dimension | Legacy Static Draft | Adaptive DevSecOps Meta-Kit | Real Engineering Impact |
 | :--- | :--- | :--- | :--- |
 | **Interoperability** | Symlinks (`ln -s`) or prose wrappers (*"Read AGENTS.md"*) | Native `AGENTS.md` across all 4 tools + optional `@AGENTS.md` | Zero wasted `Read` tool calls, cross-OS safety, and zero duplicate prompt injection. |
-| **Token Efficiency** | Obvious directory map (`src/`, `tests/`) + redundant commands | Bonsai Rule (45–75 lines of non-obvious constraints only) | Eliminates >20% token inflation and prevents attention dilution (`arXiv:2602.11988`). |
+| **Token Efficiency** | Obvious directory map (`src/`, `tests/`) + redundant commands | Bonsai Rule (≤ 75 lines of non-obvious constraints only) | Mitigates the token-bloat risk (>20% overhead observed in scenarios evaluated by `arXiv:2602.11988`). |
 | **Workflow Fluidity** | Hard freeze: *"summarize in 3 lines and wait for confirmation"* | Risk-tiered autonomy | Subagents and scoped edits run uninterrupted; high-risk operations remain gated. |
 | **Git & PR Hygiene** | `wip:` commits tracking `STATE.md` on every tool switch | Dual Memory (`docs/` in Git vs. `.context/` in `.gitignore`) | Instant local disk handoff and a 100% clean `main` history after *squash & merge*. |
 | **Stack Enrichment** | Generic one-size-fits-all `[command]` placeholders | 4 composable *Stack Overlays* (Java, Node.js, Next.js, DevSecOps) | Repositories start with concrete rules for transactions, serverless, OIDC IAM, and containers. |

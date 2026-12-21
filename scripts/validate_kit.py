@@ -12,8 +12,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 BARE_DEVOPS_RE = re.compile(r"\bdevops\b", re.IGNORECASE)
 PERSONAL_PATH_RE = re.compile(r"/home/[A-Za-z0-9_.-]+/")
+PERSONAL_REPO_URL_RE = re.compile(r"github\.com/HarolGyver/", re.IGNORECASE)
 DEPRECATED_GITLEAKS_RE = re.compile(r"\bgitleaks\s+protect\b")
 EOL_SPRING_BOOT_RE = re.compile(r"\bSpring\s+Boot\s+3\.5\b")
+PLACEHOLDER_RE = re.compile(r"\[(?:inserir|insert|descreva|describe|ex\.|e\.g\.|comando|command|hash|nome)", re.IGNORECASE)
 NUMBERED_H2_RE = re.compile(r"^##\s+(\d+)\.\s+.+$", re.MULTILINE)
 FENCED_BLOCK_RE = re.compile(r"(`{3,}|~{3,})[^\n]*\r?\n.*?\1", re.DOTALL)
 YAML_BLOCK_RE = re.compile(r"(`{3,}|~{3,})ya?ml[^\n]*\r?\n(.*?)\1", re.DOTALL | re.IGNORECASE)
@@ -102,8 +104,8 @@ def validate_self(root: Path, errors: list[str]) -> None:
     content = agents.read_text(encoding="utf-8")
     lines = content.splitlines()
     byte_len = len(content.encode("utf-8"))
-    if not (45 <= len(lines) <= 75):
-        errors.append(f"AGENTS.md: Bonsai line budget violated ({len(lines)} lines; expected 45..75)")
+    if not (1 <= len(lines) <= 75):
+        errors.append(f"AGENTS.md: Bonsai ceiling violated ({len(lines)} lines; expected <= 75)")
     if byte_len >= 4000:
         errors.append(f"AGENTS.md: byte budget violated ({byte_len} bytes; expected < 4000)")
     if "python3 scripts/validate_kit.py" not in content:
@@ -159,9 +161,9 @@ def validate_kit_doc(
 
     cs_agents = extract_inner_fenced_lines(text, "case-study-agents", errors, path.name)
     if cs_agents is not None:
-        if not (45 <= len(cs_agents) <= 75):
+        if not (1 <= len(cs_agents) <= 75):
             errors.append(
-                f"{path.name}: case-study AGENTS.md has {len(cs_agents)} lines (expected 45..75)"
+                f"{path.name}: case-study AGENTS.md has {len(cs_agents)} lines (expected <= 75)"
             )
         cs_agents_text = "\n".join(cs_agents)
         cs_bytes = len(cs_agents_text.encode("utf-8"))
@@ -169,6 +171,8 @@ def validate_kit_doc(
             errors.append(f"{path.name}: case-study AGENTS.md has {cs_bytes} bytes (expected < 4000)")
         if EOL_SPRING_BOOT_RE.search(cs_agents_text):
             errors.append(f"{path.name}: case-study AGENTS.md uses EOL 'Spring Boot 3.5'")
+        if PLACEHOLDER_RE.search(cs_agents_text):
+            errors.append(f"{path.name}: case-study AGENTS.md contains an unfilled placeholder")
         before_agents = text.split("<!-- validate:case-study-agents-start -->", 1)[0][-300:]
         if not re.search(rf"\*\*{len(cs_agents)}\s+(?:linhas|lines)\*\*", before_agents):
             errors.append(
@@ -177,10 +181,12 @@ def validate_kit_doc(
 
     cs_state = extract_inner_fenced_lines(text, "case-study-state", errors, path.name)
     if cs_state is not None:
-        if not (12 <= len(cs_state) < 60):
+        if not (1 <= len(cs_state) < 60):
             errors.append(
-                f"{path.name}: case-study STATE.md has {len(cs_state)} lines (expected 12..59)"
+                f"{path.name}: case-study STATE.md has {len(cs_state)} lines (expected < 60)"
             )
+        if PLACEHOLDER_RE.search("\n".join(cs_state)):
+            errors.append(f"{path.name}: case-study STATE.md contains an unfilled placeholder")
         before_state = text.split("<!-- validate:case-study-state-start -->", 1)[0][-350:]
         if not re.search(rf"\*\*{len(cs_state)}\s+(?:linhas|lines)\*\*", before_state):
             errors.append(
@@ -230,6 +236,8 @@ def validate_skill(path: Path, errors: list[str]) -> None:
     check_no_bare_devops(path, errors)
     check_relative_links(path, errors)
     text = path.read_text(encoding="utf-8")
+    if PERSONAL_REPO_URL_RE.search(text):
+        errors.append(f"{path.relative_to(REPO_ROOT)}: contains personal repository URL")
     if not text.startswith("---\n") or "\n---\n" not in text[4:]:
         errors.append(f"{path.relative_to(REPO_ROOT)}: missing YAML frontmatter")
         return
@@ -237,6 +245,30 @@ def validate_skill(path: Path, errors: list[str]) -> None:
     for field in ("name:", "description:"):
         if field not in frontmatter:
             errors.append(f"{path.relative_to(REPO_ROOT)}: frontmatter missing '{field}'")
+
+
+def validate_governance_and_ci(root: Path, errors: list[str]) -> None:
+    for gov_file in ("LICENSE", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md"):
+        if not (root / gov_file).is_file():
+            errors.append(f"{gov_file}: missing governance file")
+
+    wf = root / ".github" / "workflows" / "validate.yml"
+    if not wf.is_file():
+        errors.append(".github/workflows/validate.yml: missing CI workflow")
+        return
+
+    wf_text = wf.read_text(encoding="utf-8")
+    if "contents: read" not in wf_text:
+        errors.append(".github/workflows/validate.yml: missing least-privilege 'contents: read'")
+    uses_lines = list(USES_LINE_RE.finditer(wf_text))
+    if not uses_lines:
+        errors.append(".github/workflows/validate.yml: expected at least one SHA-pinned 'uses:' step")
+    for match in uses_lines:
+        target = match.group(1)
+        if not SHA_PINNED_USES_RE.match(target):
+            errors.append(
+                f".github/workflows/validate.yml: unpinned action '{target}' (must be owner/repo@<40-hex-sha> # vX.Y.Z)"
+            )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -285,6 +317,7 @@ def main(argv: list[str] | None = None) -> int:
             errors,
         )
         validate_skill(REPO_ROOT / "skills" / "multi-ai-context-kit" / "SKILL.md", errors)
+        validate_governance_and_ci(REPO_ROOT, errors)
 
     if errors:
         print(f"[FAIL] Scope '{args.scope}' failed with {len(errors)} error(s):", file=sys.stderr)
