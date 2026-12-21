@@ -7,14 +7,14 @@ Projetado para operação fluida entre Antigravity, Claude Code, OpenAI Codex e 
 
 ## Invariantes Inegociáveis
 
-- **Paridade Bilíngue Estrita:** Espelhe toda mudança de `kit-contexto-multi-ai-tools.md` em `kit-contexto-multi-ai-tools.en.md`.
+- **Paridade Estrutural Bilíngue:** Mantenha `kit-contexto-multi-ai-tools.md` e `kit-contexto-multi-ai-tools.en.md` equivalentes.
 - **Guias Sincronizados:** Mantenha `README.md` (PT-BR) e `README.en.md` (EN) equivalentes e com links cruzados na linha 1.
-- **Skill Versionada:** Mantenha `skills/multi-ai-context-kit/SKILL.md` enxuta, em paridade com os 4 *Overlays* e sem paths pessoais.
+- **Skill Versionada:** Mantenha `skills/multi-ai-context-kit/SKILL.md` enxuta, alinhada aos 4 *Overlays* e sem paths/URLs pessoais.
 - **Terminologia DevSecOps:** Utilize exclusivamente o termo completo com segurança integrada em todo texto, perfil e exemplo.
-- **Orçamento Bonsai:** Mantenha este `AGENTS.md` e os exemplos instanciados entre **45 e 75 linhas** (< 4 KB).
+- **Teto Bonsai:** Mantenha este `AGENTS.md` e os exemplos instanciados em **≤ 75 linhas** (< 4 KB), sem piso artificial.
 - **Orçamento de Sessão:** Mantenha todo modelo ou exemplo de `.context/STATE.md` estritamente abaixo de **60 linhas**.
 - **Zero Symlinks:** Priorize `AGENTS.md` nativo na raiz e `@AGENTS.md` / `.gemini/settings.json` apenas como ponte opcional.
-- **Pinning por SHA:** Pine toda GitHub Action de exemplo com commit SHA de 40 caracteres (`@<sha> # vX.Y.Z`) verificado ao vivo.
+- **Pinning por SHA:** Pine toda GitHub Action com commit SHA de 40 caracteres (`@<sha> # vX.Y.Z`) verificado ao vivo no *Freshness Gate*.
 - **State Locking Nativo:** Exija `use_lockfile = true` em exemplos de backend S3 do Terraform na AWS.
 - **Higiene de Segredos:** Nunca versione `.env*`, chaves privadas, tokens, `*.tfstate*` ou arquivos de `.context/`.
 
@@ -41,7 +41,7 @@ Projetado para operação fluida entre Antigravity, Claude Code, OpenAI Codex e 
 
 Rode e confirme saída limpa antes de cada commit ou abertura de Pull Request:
 
-1. Validação integral (orçamentos Bonsai, paridade PT-BR/EN, links relativos e invariantes DevSecOps):
+1. Validação automatizada (teto Bonsai, paridade estrutural PT-BR/EN, links, formato de SHA e governança/CI):
    `python3 scripts/validate_kit.py --scope all`
 2. Conferência de árvore Git limpa e ausência de arquivos locais/sensíveis:
    `git status -sb && git diff --stat`

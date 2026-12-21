@@ -15,7 +15,7 @@ Blueprint mestre e estudo de caso completo para inicializar, enriquecer e operar
 A literatura empírica e as especificações oficiais de 2025–2026 convergiram em quatro conclusões fundamentais para engenharia assistida por múltiplos agentes:
 
 1. **O Paradoxo do *Context Bloat* (ETH Zurich, 2026 — `arXiv:2602.11988`):** O estudo *"Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?"* demonstrou que arquivos de contexto extensos ou gerados sem curadoria **aumentam o custo de tokens em mais de 20%** e **reduzem a taxa de conclusão correta**. Quando o arquivo repete o que o agente descobre sozinho (`src/`, `tests/`, scripts triviais em `package.json` ou `pom.xml`), ocorre diluição de atenção e excesso de obediência (*over-obedience*).
-2. **A Regra do Bonsai (Apenas o Não-Óbvio):** Um `AGENTS.md` de alta performance deve ter entre **45 e 75 linhas** (< 4 KB), registrando exclusivamente **invariantes de negócio**, **fronteiras entre camadas**, **guardrails DevSecOps**, **comandos com flags/wrappers específicos** e **ponteiros condicionais**.
+2. **A Regra do Bonsai (Apenas o Não-Óbvio):** Um `AGENTS.md` de alta performance respeita o teto de **≤ 75 linhas** (< 4 KB), sem piso artificial — projetos simples podem ter 20–35 linhas. Ele registra exclusivamente **invariantes de negócio**, **fronteiras entre camadas**, **guardrails DevSecOps**, **comandos com flags/wrappers específicos** e **ponteiros condicionais**.
 3. **Divulgação Progressiva (*Progressive Disclosure*) e *Context Pointers*:** Detalhes arquiteturais profundos, histórico de decisões (ADRs) e glossário de domínio não devem ser carregados em todo turno. Eles ficam em `docs/` e são abertos pelo agente **apenas quando o gatilho explícito do ponteiro dispara**.
 4. **Formulação Positiva (*Positive Framing*) e Autonomia Graduada:** Listas longas de proibições vagas ativam o comportamento proibido na janela de atenção, e travas globais (*"resuma em 3 linhas e aguarde confirmação antes de editar"*) paralisam subagentes e fluxos autônomos. Define-se o comportamento esperado positivamente, reservando pausas obrigatórias apenas para operações destrutivas ou de alto risco.
 
@@ -58,7 +58,7 @@ Em fluxos locais onde todas as ferramentas de IA operam sobre a **mesma máquina
 
 ```text
 seu-projeto/
-├── AGENTS.md                 # [GIT] Núcleo Bonsai (45–75 linhas) adaptado à stack real do projeto
+├── AGENTS.md                 # [GIT] Núcleo Bonsai (≤ 75 linhas, < 4 KB) adaptado à stack real do projeto
 ├── .gitignore                # [GIT] Bloqueia .context/, segredos (.env*), chaves e *.tfstate*
 ├── docs/                     # [GIT] Memória PERMANENTE — evolui com o produto e sobe via PR para main
 │   ├── ARCHITECTURE.md       # Fronteiras entre módulos, integrações, variáveis exigidas e SLOs/custos
@@ -71,10 +71,10 @@ seu-projeto/
 
 ### Orçamentos e Regras de Ouro da Estrutura
 
-1. **`AGENTS.md` (45–75 linhas, < 4 KB):** Carregado em 100% dos turnos. Zero descrições óbvias de pastas, zero citações acadêmicas e zero regras de tecnologias ausentes no repositório.
+1. **`AGENTS.md` (≤ 75 linhas, < 4 KB):** Carregado em 100% dos turnos. Zero descrições óbvias de pastas, zero citações acadêmicas e zero regras de tecnologias ausentes no repositório.
 2. **`docs/` (Versionado no Git):** Sobe nos Pull Requests e enriquece a `main` permanentemente. Lido pelos agentes **sob demanda** através dos gatilhos definidos no `AGENTS.md`.
 3. **`.context/` (Ignorado no Git):** Compartilhado via disco local entre Antigravity, Claude Code, Codex e OpenCode. Elimina commits `wip:` sujos e impede conflitos ou vazamento de rascunhos no *squash & merge* para a `main`.
-4. **Nota de Contingência (Agentes 100% em Nuvem ou Monorepos):** Se um dia precisar transferir sessão para outra máquina ou sandbox web remoto, envie um `git stash` / branch temporária ou copie `.context/STATE.md` na descrição da issue/PR. Se um repositório simples crescer para monorepo (`apps/web`, `services/api`), mantenha invariantes globais no `AGENTS.md` raiz e crie um `AGENTS.md` local (< 40 linhas) apenas no subpacote que exigir comandos próprios.
+4. **Nota de Contingência (Agentes 100% em Nuvem ou Monorepos):** Se um dia precisar transferir sessão para outra máquina ou sandbox web remoto, envie um `git stash` / branch temporária ou copie `.context/STATE.md` na descrição da issue/PR — **revisando e removendo antes quaisquer segredos, tokens, dados pessoais ou detalhes locais sensíveis**. Se um repositório simples crescer para monorepo (`apps/web`, `services/api`), mantenha invariantes globais no `AGENTS.md` raiz e crie um `AGENTS.md` local (< 40 linhas) apenas no subpacote que exigir comandos próprios.
 
 ---
 
@@ -352,7 +352,7 @@ Leia o Meta-Kit em /caminho/para/kit-contexto-multi-ai-tools/kit-contexto-multi-
 
 Regras obrigatórias de geração:
 1. Antes de fixar versões, imagens base ou GitHub Actions, verifique as releases estáveis atuais em fontes oficiais (Freshness Gate).
-2. Crie apenas `AGENTS.md` na raiz (sem symlinks), mesclando somente os Stack Overlays aplicáveis à nossa stack real e calibrando o resultado final estritamente entre 45 e 75 linhas (< 4 KB), sem incluir citações acadêmicas nem placeholders vazios.
+2. Crie apenas `AGENTS.md` na raiz (sem symlinks), mesclando somente os Stack Overlays aplicáveis à nossa stack real e mantendo o resultado final em **≤ 75 linhas** (< 4 KB), sem piso artificial, sem citações acadêmicas e sem placeholders vazios.
 3. Crie `docs/ARCHITECTURE.md` adaptado à nossa arquitetura, `docs/DECISIONS.md` apenas se já houver decisão arquitetural inicial real, e `docs/GLOSSARY.md` se houver termos centrais de domínio.
 4. Configure `.gitignore` com higiene DevSecOps (incluindo `.context/`, `.env*`, `CLAUDE.local.md`, chaves e `*.tfstate*`) e inicialize `.context/STATE.md` (< 60 linhas) e `.context/PLAN.md` com o plano da primeira entrega.
 ```
@@ -389,7 +389,7 @@ Continue diretamente a próxima ação exata definida em `.context/STATE.md` —
 | Dimensão | Rascunho Original Estático | Meta-Kit Adaptativo DevSecOps | Impacto Real no Dia a Dia |
 | :--- | :--- | :--- | :--- |
 | **Interoperabilidade** | Symlinks (`ln -s`) ou texto em prosa (*"Leia AGENTS.md"*) | `AGENTS.md` nativo nas 4 IAs + `@AGENTS.md` opcional sem symlinks | Zero chamadas extras da tool `Read`, multiplataforma e zero duplicação de prompt. |
-| **Consumo de Tokens** | Mapa óbvio (`src/`, `tests/`) + scripts redundantes | Regra do Bonsai (45–75 linhas só com regras não-óbvias) | Elimina o sobrepreço de >20% em tokens e evita diluição de atenção (`arXiv:2602.11988`). |
+| **Consumo de Tokens** | Mapa óbvio (`src/`, `tests/`) + scripts redundantes | Regra do Bonsai (≤ 75 linhas só com regras não-óbvias) | Mitiga o risco de inflação de tokens (>20% observados nos cenários do estudo `arXiv:2602.11988`). |
 | **Fluidez e Autonomia** | Trava fixa: *"resuma em 3 linhas e aguarde confirmação"* | Autonomia graduada por risco | Subagentes e tarefas claras fluem sem interrupção; operações críticas continuam protegidas. |
 | **Higiene Git e PRs** | Commits `wip:` de `STATE.md` na branch a cada troca | Memória Dual (`docs/` no Git vs. `.context/` no `.gitignore`) | Troca instantânea via disco local e `main` 100% limpa após *squash & merge*. |
 | **Profundidade de Stack** | Esqueleto genérico único com `[comando]` | 4 *Stack Overlays* combináveis (Java, Node, Next, DevSecOps) | O projeto já nasce com regras reais de transações, serverless, IAM OIDC e containers. |

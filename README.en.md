@@ -39,7 +39,7 @@ flowchart LR
     end
 
     subgraph GitMemory["2. Permanent Git Memory (Merges via PR -> main)"]
-        AGENTS["AGENTS.md (Bonsai Core: 45-75 lines)"]
+        AGENTS["AGENTS.md (Bonsai Core: <= 75 lines)"]
         ARCH["docs/ARCHITECTURE.md (Boundaries & Integrations)"]
         DEC["docs/DECISIONS.md (Lean ADRs & Landmines)"]
         GLOSS["docs/GLOSSARY.md (Domain Vocabulary)"]
@@ -71,9 +71,9 @@ flowchart LR
 
 ## 3. The 4 Educational Pillars of Context Engineering
 
-### Pillar 1 — The Bonsai Rule (`AGENTS.md` Strictly Between 45 and 75 Lines)
+### Pillar 1 — The Bonsai Rule (`AGENTS.md` ≤ 75 Lines, < 4 KB)
 
-Treat `AGENTS.md` like a bonsai tree, never an encyclopedia. Because it sits in context on **every single turn**, a line earns its place only if it actively changes how the agent writes or verifies code and **cannot be inferred** from `package.json`, `pom.xml`, or directory layout:
+Treat `AGENTS.md` like a bonsai tree, never an encyclopedia. Because it sits in context on **every single turn**, there is no artificial minimum line count (a small service may need only 20–35 lines). A line earns its place only if it actively changes how the agent writes or verifies code and **cannot be inferred** from `package.json`, `pom.xml`, or directory layout:
 
 - **Belongs in `AGENTS.md`:** *"Monetary fields use `BigDecimal` with `RoundingMode.HALF_UP`"*, *"Every query filters by `organization_id`"*, *"Terraform S3 backend requires `use_lockfile = true`"*, *"Pin GitHub Actions to 40-character commit SHAs"*.
 - **Stays out:** *"Write clean code"*, *"Tests live in `tests/`"*, academic paper citations, or Kubernetes rules inside a serverless Vercel repository.
@@ -142,7 +142,7 @@ Read the Meta-Kit at /path/to/kit-contexto-multi-ai-tools/kit-contexto-multi-ai-
 - System goal: Multi-tenant B2B order processing API with async settlement.
 - Stack and infrastructure: Node.js 24 TypeScript (Fastify) + PostgreSQL + Docker + Terraform AWS ECS.
 
-Follow all Section 5.1 rules in the Meta-Kit (Freshness Gate, root AGENTS.md calibrated between 45 and 75 lines with zero symlinks and zero academic citations, docs/ARCHITECTURE.md, DevSecOps .gitignore, and .context/STATE.md + PLAN.md).
+Follow all Section 5.1 rules in the Meta-Kit (Freshness Gate, root AGENTS.md at ≤ 75 lines with zero symlinks and zero academic citations, docs/ARCHITECTURE.md, DevSecOps .gitignore, and .context/STATE.md + PLAN.md).
 ```
 
 **The active agent handles all authoring automatically:** verifying live versions, composing a pruned `AGENTS.md`, drafting `docs/ARCHITECTURE.md`, and initializing `.context/` + `.gitignore`.
@@ -166,11 +166,11 @@ Once implementation on `feat/...` is complete:
 
 ## 7. Repository Layout & Automated Quality Gate
 
-This repository practices full *dogfooding* of the standard it documents:
+This repository practices focused *dogfooding* suited to a documentation kit (`AGENTS.md`, `validate_kit.py`, CI/CD workflow, governance files, and PR template). Target-project files such as `docs/`, `.env.example`, and `*.tfvars.example` are blueprints for **consuming projects**, not required here:
 
 ```text
 kit-contexto-multi-ai-tools/
-├── AGENTS.md                         # Bonsai rules (57 lines, < 4 KB) governing this repository
+├── AGENTS.md                         # Bonsai rules (≤ 75 lines, < 4 KB) governing this repository
 ├── README.md                         # Guia educativo detalhado (Português - BR)
 ├── README.en.md                      # Detailed educational guide (English)
 ├── kit-contexto-multi-ai-tools.md    # Master Meta-Kit + Overlays + Case Study (PT-BR)
@@ -178,11 +178,17 @@ kit-contexto-multi-ai-tools/
 ├── skills/multi-ai-context-kit/
 │   └── SKILL.md                      # On-demand skill (Progressive Disclosure) for bootstrap & handoff
 ├── scripts/validate_kit.py           # Automated quality gate (Python 3 stdlib)
-├── .github/pull_request_template.md  # Standardized Pull Request template
+├── .github/
+│   ├── pull_request_template.md      # Standardized Pull Request template
+│   └── workflows/validate.yml        # CI/CD running validate_kit.py with SHA-pinned Actions
+├── LICENSE                           # MIT License
+├── CONTRIBUTING.md                   # Contribution guide
+├── SECURITY.md                       # DevSecOps security policy
+├── CHANGELOG.md                      # Version history
 └── .gitignore                        # DevSecOps protection (.context/, .env*, *.tfstate*)
 ```
 
-Run the automated test suite locally to verify every invariant (Bonsai 45–75 line budgets for both `AGENTS.md` and the case study, PT-BR ↔ EN structural parity, relative link resolution, strict `DevSecOps` terminology, and 40-char SHA pinning on GitHub Actions examples):
+Run the automated test suite locally to verify the same checks enforced in CI (Bonsai `≤ 75` line ceiling, PT-BR ↔ EN structural parity, relative link resolution, strict `DevSecOps` terminology, 40-char SHA pinning format, zero unfilled placeholders in case-study blocks, and governance/CI presence — live existence/freshness checks against the GitHub API remain part of the *Freshness Gate*):
 
 ```bash
 python3 scripts/validate_kit.py --scope all
@@ -195,7 +201,7 @@ python3 scripts/validate_kit.py --scope all
 - **Why keep academic citations (such as the ETH Zurich study) out of generated project `AGENTS.md` files?**
   Citations educate human engineers reviewing the methodology, not the LLM generating code at runtime. Keeping citations inside this reference repository saves tokens on every turn across your production apps.
 - **What if I need to hand off work across two different machines or a cloud-only agent?**
-  Because `.context/` lives locally by default, simply paste `.context/STATE.md` into the issue/PR comment or push a temporary working branch, removing any scratch notes before merging to `main`.
+  Because `.context/` lives locally by default, you can paste `.context/STATE.md` into the issue/PR comment or push a temporary working branch — **always redacting any secrets, tokens, personal data, or sensitive local environment details first**, and cleaning it up before merging to `main`.
 - **When should `docs/GLOSSARY.md` and `docs/DECISIONS.md` be created?**
   Lazily: create `GLOSSARY.md` as soon as the first domain term risks synonym drift, and add an entry to `DECISIONS.md` only when a choice is costly to reverse, non-obvious without context, and selected over genuine alternatives.
 - **Can I ask the agent to automatically detect low quota and save `.context/STATE.md`?**

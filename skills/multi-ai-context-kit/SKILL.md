@@ -16,7 +16,7 @@ Bootstrap and maintain portable, lean repository context across **Google Antigra
    - **DevSecOps, Containers, Kubernetes, Terraform & AWS:** Dockerfile `# syntax=docker/dockerfile:1` multi-stage slim/distroless non-root + `HEALTHCHECK` + strict `.dockerignore`; Kubernetes `requests`/`limits`, probes, `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`, least-privilege RBAC; Terraform S3 backend with `encrypt = true` and `use_lockfile = true`, pinned providers + `.terraform.lock.hcl`, least-privilege IAM, FinOps tags, AWS OIDC (zero static keys); GitHub Actions pinned to full 40-char commit SHAs (`@<sha> # vX.Y.Z`) with minimal job-scoped `permissions:`; secret scanning via `gitleaks git --pre-commit --staged`.
 2. **Run the Freshness Gate first:** Verify current stable versions for runtimes, base images, providers, and GitHub Actions from live authoritative sources (Context7 MCP or `gh api repos/<owner>/<repo>/releases/latest`) before writing version pins.
 3. **Create a clean root (`AGENTS.md` only — zero symlinks):**
-   - Calibrate strictly to **45–75 lines** (< 4 KB). Include only project context (1–2 lines), non-negotiable invariants, architectural boundaries, risk-tiered autonomy (direct execution for scoped work vs. human alignment for destructive migrations/IAM/contracts/prod), exact Quality Gate commands, and progressive-disclosure pointers.
+   - Keep strictly **≤ 75 lines** (< 4 KB), with no artificial minimum — include only what is non-obvious: project context (1–2 lines), non-negotiable invariants, architectural boundaries, risk-tiered autonomy (direct execution for scoped work vs. human alignment for destructive migrations/IAM/contracts/prod), exact Quality Gate commands, and progressive-disclosure pointers.
    - Omit obvious directory maps, generic prose, academic citations, and rules for unused stacks.
    - For Gemini CLI or Claude-only overrides without symlinks, use `.gemini/settings.json` (`"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}`) or a 1-line `@AGENTS.md` import inside `CLAUDE.md`/`GEMINI.md`.
 4. **Create Dual-Memory directories:**
@@ -27,10 +27,12 @@ Bootstrap and maintain portable, lean repository context across **Google Antigra
 ## Handoff Protocol (Milestone-Driven, Not Quota-Guessing)
 
 Agents cannot inspect billing/rate-limit quotas before hitting a `429`. Never burn tokens rewriting `.context/STATE.md` on every turn. Instead:
+
 - **Checkpoint on natural milestones:** overwrite `.context/STATE.md` (< 60 lines: goal, verified state, literal failing command/error + hypothesis, exact next step, out-of-scope items) and update `.context/PLAN.md` when a test milestone turns green, when hitting a non-trivial blocker, or when the user says they are switching tools.
 - **Keep atomic Git commits:** small Conventional Commits on a dedicated branch act as the primary crash-safe fallback if a hard quota cutoff happens unexpectedly.
+- **Sanitize before sharing:** if ever pasting `.context/STATE.md` into a remote PR/issue, strip secrets, tokens, personal data, and sensitive local environment details first.
 - **On resume in the next tool:** read `.context/STATE.md`, `.context/PLAN.md`, and `git status -sb`, then execute the exact next step directly unless files contradict `STATE.md` or the step crosses a high-risk boundary in `AGENTS.md`.
 
 ## Reference Blueprint
 
-For full copy-paste templates, the `billing-api` end-to-end case study, and verified primary sources, consult the canonical repository: `https://github.com/HarolGyver/kit-contexto-multi-ai-tools` (`kit-contexto-multi-ai-tools.md` for PT-BR or `kit-contexto-multi-ai-tools.en.md` for English).
+For full copy-paste templates, the `billing-api` end-to-end case study, and verified primary sources, consult the kit's canonical repository (`kit-contexto-multi-ai-tools.md` for PT-BR or `kit-contexto-multi-ai-tools.en.md` for English).
