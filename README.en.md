@@ -1,11 +1,12 @@
-🇺🇸 **English** | 🇧🇷 [Português (BR)](./README.md)
+# 🇺🇸 **English** | 🇧🇷 [Português (BR)](./README.md)
 
-# Adaptive Multi-AI Context Kit (Full-Stack & DevSecOps)
+## Adaptive Multi-AI Context Kit (Full-Stack & DevSecOps)
 
 Educational guide and **Context Engineering Meta-Kit** for bootstrapping, enriching, and evolving full-stack applications and cloud infrastructure while switching seamlessly across **Google Antigravity**, **Claude Code**, **OpenAI Codex**, and **OpenCode** (plus Gemini CLI, Qwen Code, and Kimi CLI) on the same local machine—**with zero symlinks**, **zero token bloat**, and **zero Git history pollution**.
 
 - 📄 **Full Blueprint & Case Study (English):** [kit-contexto-multi-ai-tools.en.md](./kit-contexto-multi-ai-tools.en.md)
 - 📄 **Blueprint & Estudo de Caso Completo (PT-BR):** [kit-contexto-multi-ai-tools.md](./kit-contexto-multi-ai-tools.md)
+- 🧩 **Reusable Skill (`SKILL.md`):** [skills/multi-ai-context-kit/SKILL.md](./skills/multi-ai-context-kit/SKILL.md)
 - 🛡️ **Live Dogfooding in This Repository:** [AGENTS.md](./AGENTS.md) + [scripts/validate_kit.py](./scripts/validate_kit.py)
 
 ---
@@ -71,23 +72,31 @@ flowchart LR
 ## 3. The 4 Educational Pillars of Context Engineering
 
 ### Pillar 1 — The Bonsai Rule (`AGENTS.md` Strictly Between 45 and 75 Lines)
+
 Treat `AGENTS.md` like a bonsai tree, never an encyclopedia. Because it sits in context on **every single turn**, a line earns its place only if it actively changes how the agent writes or verifies code and **cannot be inferred** from `package.json`, `pom.xml`, or directory layout:
+
 - **Belongs in `AGENTS.md`:** *"Monetary fields use `BigDecimal` with `RoundingMode.HALF_UP`"*, *"Every query filters by `organization_id`"*, *"Terraform S3 backend requires `use_lockfile = true`"*, *"Pin GitHub Actions to 40-character commit SHAs"*.
 - **Stays out:** *"Write clean code"*, *"Tests live in `tests/`"*, academic paper citations, or Kubernetes rules inside a serverless Vercel repository.
 
 ### Pillar 2 — Progressive Disclosure via Sharp Context Pointers
+
 Instead of front-loading deep reference material into every prompt, `AGENTS.md` ends with **Context Pointers** defining the exact **trigger condition** for opening each file in `docs/`:
+
 - `docs/ARCHITECTURE.md` → opened only when adding modules, crossing layer boundaries, or wiring external integrations.
 - `docs/DECISIONS.md` → consulted when facing non-obvious trade-offs; includes a dedicated **Known Landmines** section so incoming AI sessions never repeat a previously diagnosed failure.
 - `docs/GLOSSARY.md` → pure business vocabulary preventing one AI from naming an entity `Organization` while another introduces `Tenant` or `Account`.
 
 ### Pillar 3 — Positive Framing & Risk-Tiered Autonomy
+
 Language models follow positive target behaviors (*"Accept and return immutable `record` DTOs validated with `@Valid` in controllers"*) far more reliably than walls of negations. Execution autonomy is split cleanly by risk:
+
 - **Execute directly (verifying via Quality Gate):** scoped features, bug fixes, automated tests, and local refactoring.
 - **Align with human first:** destructive SQL migrations, breaking public API changes, IAM/KMS/authentication modifications, new external dependencies, or live cloud/production operations.
 
 ### Pillar 4 — Shift-Left DevSecOps & Live Freshness Gate
+
 Security and toolchain freshness are baked directly into every generated project:
+
 - Live verification of current stable releases before pinning base images, Terraform providers, or GitHub Actions;
 - Mandatory **40-character commit SHA pinning** (`@<sha> # vX.Y.Z`) on third-party GitHub Actions + **AWS OIDC** federation (zero static cloud keys);
 - Multi-stage non-root Docker builds and hardened Kubernetes `securityContext` specs;
@@ -125,6 +134,7 @@ For full-stack or app-plus-infra repositories (e.g., **Java + Docker + Terraform
 ## 6. Step-by-Step Tutorial: Daily Engineering Workflow
 
 ### Step 1 — Bootstrap a New (or Existing) Project in 15 Seconds
+
 Open your active AI tool (**Antigravity, Claude Code, Codex, or OpenCode**) inside your target repository and run the bootstrap prompt pointing to [kit-contexto-multi-ai-tools.en.md](./kit-contexto-multi-ai-tools.en.md) (or [kit-contexto-multi-ai-tools.md](./kit-contexto-multi-ai-tools.md) for PT-BR teams):
 
 ```text
@@ -138,12 +148,16 @@ Follow all Section 5.1 rules in the Meta-Kit (Freshness Gate, root AGENTS.md cal
 **The active agent handles all authoring automatically:** verifying live versions, composing a pruned `AGENTS.md`, drafting `docs/ARCHITECTURE.md`, and initializing `.context/` + `.gitignore`.
 
 ### Step 2 — Switch AI Tools Mid-Feature (Zero WIP Commits)
+
 Hit a rate limit or want to switch from **Claude Code** to **Antigravity / Codex / OpenCode**?
+
 1. **Before closing Tool A:** ask it to overwrite `.context/STATE.md` (< 60 lines, including exact command and literal error if a test is red) and update `.context/PLAN.md`, with no WIP commit.
 2. **Upon opening Tool B in the same folder:** ask it to read `.context/STATE.md`, `.context/PLAN.md`, and `git status -sb`, and execute the exact next action immediately. *(See the complete production walkthrough in Section 6.2 of the [Meta-Kit](./kit-contexto-multi-ai-tools.en.md)).*
 
 ### Step 3 — Validate & Deliver via Clean Pull Request
+
 Once implementation on `feat/...` is complete:
+
 1. Run the full **Quality Gate + DevSecOps scanners** listed in `AGENTS.md`.
 2. Check `git status -sb` (confirming `.context/` stays untracked and ignored).
 3. Push the branch, open a structured Pull Request (`Summary`, `Impacted Files / Components`, `Validation`), and merge cleanly with `gh pr merge --squash --delete-branch`.
@@ -156,11 +170,13 @@ This repository practices full *dogfooding* of the standard it documents:
 
 ```text
 kit-contexto-multi-ai-tools/
-├── AGENTS.md                         # Bonsai rules (48 lines) governing this repository
+├── AGENTS.md                         # Bonsai rules (57 lines, < 4 KB) governing this repository
 ├── README.md                         # Guia educativo detalhado (Português - BR)
 ├── README.en.md                      # Detailed educational guide (English)
 ├── kit-contexto-multi-ai-tools.md    # Master Meta-Kit + Overlays + Case Study (PT-BR)
 ├── kit-contexto-multi-ai-tools.en.md # Master Meta-Kit + Overlays + Case Study (English)
+├── skills/multi-ai-context-kit/
+│   └── SKILL.md                      # On-demand skill (Progressive Disclosure) for bootstrap & handoff
 ├── scripts/validate_kit.py           # Automated quality gate (Python 3 stdlib)
 ├── .github/pull_request_template.md  # Standardized Pull Request template
 └── .gitignore                        # DevSecOps protection (.context/, .env*, *.tfstate*)
@@ -182,3 +198,7 @@ python3 scripts/validate_kit.py --scope all
   Because `.context/` lives locally by default, simply paste `.context/STATE.md` into the issue/PR comment or push a temporary working branch, removing any scratch notes before merging to `main`.
 - **When should `docs/GLOSSARY.md` and `docs/DECISIONS.md` be created?**
   Lazily: create `GLOSSARY.md` as soon as the first domain term risks synonym drift, and add an entry to `DECISIONS.md` only when a choice is costly to reverse, non-obvious without context, and selected over genuine alternatives.
+- **Can I ask the agent to automatically detect low quota and save `.context/STATE.md`?**
+  Not reliably on its own: AI agents **cannot inspect** billing or rate-limit telemetry before hitting a `429` error, and rewriting `.context/STATE.md` on every turn burns extra tokens (accelerating quota exhaustion). Best practice is **milestone-driven handoff** (checkpointing after a green test milestone, when hitting a non-trivial blocker, or when you explicitly signal a tool switch), backed by small atomic Git commits on the active branch.
+- **What is the best way to install this kit in Antigravity or other `SKILL.md`-compatible tools?**
+  Copy `skills/multi-ai-context-kit/SKILL.md` into your global skills directory (e.g., `~/.gemini/config/skills/multi-ai-context-kit/SKILL.md`). Thanks to progressive disclosure, only the short name and description remain loaded—near-zero token overhead until you bootstrap or hand off a project.
