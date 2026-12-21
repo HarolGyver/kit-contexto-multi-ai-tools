@@ -287,7 +287,7 @@ Ao inicializar um projeto, o agente seleciona apenas o(s) perfil(is) corresponde
 
 ```hcl
 terraform {
-  required_version = "~> 1.11"
+  required_version = "~> 1.17"
   backend "s3" {
     bucket       = "org-tfstate-prod-account"
     key          = "service/terraform.tfstate"
@@ -322,7 +322,7 @@ jobs:
           exit-code: "1"
 ```
 
-- **Quality Gate sugerido:** `gitleaks protect --staged && hadolint Dockerfile && terraform fmt -check -recursive && terraform validate && tflint --recursive && trivy config --severity HIGH,CRITICAL .`
+- **Quality Gate sugerido:** `gitleaks git --pre-commit --staged && hadolint Dockerfile && terraform fmt -check -recursive && terraform validate && tflint --recursive && trivy config --severity HIGH,CRITICAL .`
 
 ### 4.5 Regra de Composição Híbrida (App + DevSecOps)
 
@@ -339,7 +339,7 @@ Quando um repositório combina código de aplicação e infraestrutura (ex.: **A
 Copie e envie na ferramenta de IA que estiver aberta (Antigravity, Claude Code, Codex ou OpenCode):
 
 ```text
-Leia o Meta-Kit em /home/harolgyver/HAROLGYVER/kit-contexto-multi-ai-tools/kit-contexto-multi-ai-tools.md e inicialize a engenharia de contexto deste repositório para a seguinte especificação:
+Leia o Meta-Kit em /caminho/para/kit-contexto-multi-ai-tools/kit-contexto-multi-ai-tools.md e inicialize a engenharia de contexto deste repositório para a seguinte especificação:
 - Objetivo do sistema: [descreva em 1-2 frases]
 - Stack e infraestrutura: [ex.: Java 21 Spring Boot + PostgreSQL + Docker + Terraform AWS]
 
@@ -403,7 +403,7 @@ Ao rodar o Prompt de Bootstrap (Seção 5.1), o Antigravity gera o `AGENTS.md` c
 
 ## Contexto do Projeto
 API multi-tenant de faturamento e liquidação idempotente (`billing-api`) para clientes B2B SaaS.
-Stack: Java 21 LTS, Spring Boot 3.5, PostgreSQL 17 (Flyway), Docker multi-stage e Terraform 1.11 na AWS (ECS Fargate + RDS).
+Stack: Java 21 LTS, Spring Boot 4.2, PostgreSQL 17 (Flyway), Docker multi-stage e Terraform 1.17 na AWS (ECS Fargate + RDS).
 
 ## Invariantes Inegociáveis
 - **Idioma:** responda e documente em PT-BR; mantenha código, schemas SQL, recursos Terraform e commits em inglês.
@@ -436,7 +436,7 @@ Use sempre o wrapper `./mvnw` e confirme saída limpa antes de abrir Pull Reques
 2. Testes unitários e integração real (Testcontainers PostgreSQL 17):
    `./mvnw verify`
 3. Verificação DevSecOps (Segredos, Container e Terraform AWS):
-   `gitleaks protect --staged && hadolint Dockerfile`
+   `gitleaks git --pre-commit --staged && hadolint Dockerfile`
    `terraform -chdir=infra fmt -check -recursive && terraform -chdir=infra validate && trivy config --severity HIGH,CRITICAL .`
 
 ## Divulgação Progressiva (Gatilhos de Leitura)
@@ -452,7 +452,7 @@ Junto dele, o bootstrap registra em `docs/GLOSSARY.md` que `Organization` (nunca
 
 #### Etapa 2 — Implementação no Claude Code e Limite de Cota com Falha Aberta
 
-Na branch `feat/idempotent-charge-endpoint`, o desenvolvedor implementa o endpoint no **Claude Code** (que carrega `AGENTS.md` nativamente sem `CLAUDE.md` nem symlinks). Ao rodar `./mvnw verify`, 1 teste de concorrência no Testcontainers falha. A cota da sessão termina; antes de fechar, o Claude Code grava `.context/STATE.md` em disco (**29 linhas**, zero commit `wip:`):
+Na branch `feat/idempotent-charge-endpoint`, o desenvolvedor implementa o endpoint no **Claude Code** (que carrega `AGENTS.md` nativamente sem `CLAUDE.md` nem symlinks). Ao rodar `./mvnw verify`, 1 teste de concorrência no Testcontainers falha. A cota da sessão termina; antes de fechar, o Claude Code grava `.context/STATE.md` em disco (**25 linhas**, zero commit `wip:`):
 
 <!-- validate:case-study-state-start -->
 ```markdown

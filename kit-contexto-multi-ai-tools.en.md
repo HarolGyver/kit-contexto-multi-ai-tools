@@ -286,7 +286,7 @@ During bootstrap, the active AI selects only the overlay(s) matching the reposit
 
 ```hcl
 terraform {
-  required_version = "~> 1.11"
+  required_version = "~> 1.17"
   backend "s3" {
     bucket       = "org-tfstate-prod-account"
     key          = "service/terraform.tfstate"
@@ -321,7 +321,7 @@ jobs:
           exit-code: "1"
 ```
 
-- **Suggested Quality Gate:** `gitleaks protect --staged && hadolint Dockerfile && terraform fmt -check -recursive && terraform validate && tflint --recursive && trivy config --severity HIGH,CRITICAL .`
+- **Suggested Quality Gate:** `gitleaks git --pre-commit --staged && hadolint Dockerfile && terraform fmt -check -recursive && terraform validate && tflint --recursive && trivy config --severity HIGH,CRITICAL .`
 
 ### 4.5 Hybrid Composition Rule (App + DevSecOps)
 
@@ -338,7 +338,7 @@ When a repository houses both application code and cloud infrastructure (e.g., *
 Copy and run inside your currently active AI coding tool (Antigravity, Claude Code, Codex, or OpenCode):
 
 ```text
-Read the Meta-Kit at /home/harolgyver/HAROLGYVER/kit-contexto-multi-ai-tools/kit-contexto-multi-ai-tools.en.md and bootstrap the context engineering files for this repository using the following specification:
+Read the Meta-Kit at /path/to/kit-contexto-multi-ai-tools/kit-contexto-multi-ai-tools.en.md and bootstrap the context engineering files for this repository using the following specification:
 - System goal: [describe in 1-2 sentences]
 - Stack and infrastructure: [e.g., Java 21 Spring Boot + PostgreSQL + Docker + Terraform AWS]
 
@@ -394,7 +394,7 @@ Execute the exact next step recorded in `.context/STATE.md` directly—only paus
 
 #### Stage 1 — Bootstrap in Antigravity (Fusing Java Overlay + DevSecOps Overlay)
 
-Running the Smart Bootstrap Prompt (Section 5.1) in Antigravity produces the surgical `AGENTS.md` below (exact **46 lines**, zero dead weight):
+Running the Smart Bootstrap Prompt (Section 5.1) in Antigravity produces the surgical `AGENTS.md` below (exact **45 lines**, zero dead weight):
 
 <!-- validate:case-study-agents-start -->
 ```markdown
@@ -402,7 +402,7 @@ Running the Smart Bootstrap Prompt (Section 5.1) in Antigravity produces the sur
 
 ## Project Context
 Multi-tenant idempotent billing and settlement API (`billing-api`) for B2B SaaS customers.
-Stack: Java 21 LTS, Spring Boot 3.5, PostgreSQL 17 (Flyway), multi-stage Docker, and Terraform 1.11 on AWS (ECS Fargate + RDS).
+Stack: Java 21 LTS, Spring Boot 4.2, PostgreSQL 17 (Flyway), multi-stage Docker, and Terraform 1.17 on AWS (ECS Fargate + RDS).
 
 ## Non-Negotiable Invariants
 - **Financial precision:** represent monetary amounts exclusively with `BigDecimal` (`scale = 4`, `RoundingMode.HALF_UP`); never floats.
@@ -434,7 +434,7 @@ Always use `./mvnw` and verify clean output before opening a Pull Request:
 2. Unit and real PostgreSQL 17 integration tests (Testcontainers):
    `./mvnw verify`
 3. DevSecOps verification (Secrets, Container, and Terraform AWS):
-   `gitleaks protect --staged && hadolint Dockerfile`
+   `gitleaks git --pre-commit --staged && hadolint Dockerfile`
    `terraform -chdir=infra fmt -check -recursive && terraform -chdir=infra validate && trivy config --severity HIGH,CRITICAL .`
 
 ## Progressive Disclosure (Reading Triggers)
@@ -450,7 +450,7 @@ Alongside `AGENTS.md`, bootstrap captures in `docs/GLOSSARY.md` that `Organizati
 
 #### Stage 2 — Implementation in Claude Code & Quota Cutoff on a Failing Test
 
-On branch `feat/idempotent-charge-endpoint`, the engineer implements the charge endpoint in **Claude Code** (which reads `AGENTS.md` natively with zero symlinks). During `./mvnw verify`, 1 concurrency integration test fails under Testcontainers. Session quota runs out; before exiting, Claude Code writes `.context/STATE.md` to local disk (**29 lines**, zero `wip:` commit):
+On branch `feat/idempotent-charge-endpoint`, the engineer implements the charge endpoint in **Claude Code** (which reads `AGENTS.md` natively with zero symlinks). During `./mvnw verify`, 1 concurrency integration test fails under Testcontainers. Session quota runs out; before exiting, Claude Code writes `.context/STATE.md` to local disk (**25 lines**, zero `wip:` commit):
 
 <!-- validate:case-study-state-start -->
 ```markdown
@@ -487,7 +487,7 @@ Implement idempotent `POST /v1/charges` keyed by `(organization_id, idempotency_
 Opening **OpenCode** (or **OpenAI Codex**) in the same directory and running the resume prompt (Section 5.2) resolves the blocker in **a single turn** without re-exploring the codebase:
 1. The agent automatically loads `AGENTS.md`, reads `.context/STATE.md`, and checks `ADR-002` in `docs/DECISIONS.md`.
 2. Refactors `CreateChargeUseCase.java:64` to atomic `INSERT ... ON CONFLICT DO NOTHING`.
-3. Runs `./mvnw spotless:check checkstyle:check verify` (8/8 green) plus `gitleaks protect --staged && hadolint Dockerfile && terraform -chdir=infra fmt -check -recursive && terraform -chdir=infra validate && trivy config --severity HIGH,CRITICAL .` (0 findings).
+3. Runs `./mvnw spotless:check checkstyle:check verify` (8/8 green) plus `gitleaks git --pre-commit --staged && hadolint Dockerfile && terraform -chdir=infra fmt -check -recursive && terraform -chdir=infra validate && trivy config --severity HIGH,CRITICAL .` (0 findings).
 4. Commits cleanly (`feat(charges): enforce atomic idempotent upsert under concurrency`), opens the structured PR, and executes `gh pr merge --squash --delete-branch`. **Outcome:** `main` receives production-hardened code, permanent architecture docs, zero `wip:` commits, and zero leaked `.context/` files.
 
 ---

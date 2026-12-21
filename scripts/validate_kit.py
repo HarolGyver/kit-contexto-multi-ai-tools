@@ -11,6 +11,9 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 BARE_DEVOPS_RE = re.compile(r"\bdevops\b", re.IGNORECASE)
+PERSONAL_PATH_RE = re.compile(r"/home/[A-Za-z0-9_.-]+/")
+DEPRECATED_GITLEAKS_RE = re.compile(r"\bgitleaks\s+protect\b")
+EOL_SPRING_BOOT_RE = re.compile(r"\bSpring\s+Boot\s+3\.5\b")
 NUMBERED_H2_RE = re.compile(r"^##\s+([1-6])\.\s+.+$", re.MULTILINE)
 FENCED_BLOCK_RE = re.compile(r"(`{3,}|~{3,})[^\n]*\n.*?\1", re.DOTALL)
 YAML_BLOCK_RE = re.compile(r"```ya?ml\n(.*?)```", re.DOTALL)
@@ -43,6 +46,14 @@ def check_no_bare_devops(path: Path, errors: list[str]) -> None:
         if BARE_DEVOPS_RE.search(line):
             errors.append(
                 f"{path.name}:{lineno}: found forbidden bare 'DevOps' (must use 'DevSecOps'): {line.strip()}"
+            )
+        if PERSONAL_PATH_RE.search(line):
+            errors.append(
+                f"{path.name}:{lineno}: found hardcoded personal '/home/...' path in public doc: {line.strip()}"
+            )
+        if DEPRECATED_GITLEAKS_RE.search(line):
+            errors.append(
+                f"{path.name}:{lineno}: found deprecated 'gitleaks protect' (use 'gitleaks git --pre-commit --staged')"
             )
 
 
@@ -150,15 +161,29 @@ def validate_kit_doc(
             errors.append(
                 f"{path.name}: case-study AGENTS.md has {len(cs_agents)} lines (expected 45..75)"
             )
-        cs_bytes = len("\n".join(cs_agents).encode("utf-8"))
+        cs_agents_text = "\n".join(cs_agents)
+        cs_bytes = len(cs_agents_text.encode("utf-8"))
         if cs_bytes >= 4000:
             errors.append(f"{path.name}: case-study AGENTS.md has {cs_bytes} bytes (expected < 4000)")
+        if EOL_SPRING_BOOT_RE.search(cs_agents_text):
+            errors.append(f"{path.name}: case-study AGENTS.md uses EOL 'Spring Boot 3.5'")
+        before_agents = text.split("<!-- validate:case-study-agents-start -->", 1)[0][-300:]
+        if not re.search(rf"\*\*{len(cs_agents)}\s+(?:linhas|lines)\*\*", before_agents):
+            errors.append(
+                f"{path.name}: prose caption before case-study-agents must match actual line count ({len(cs_agents)})"
+            )
 
     cs_state = extract_inner_fenced_lines(text, "case-study-state", errors, path.name)
-    if cs_state is not None and not (12 <= len(cs_state) < 60):
-        errors.append(
-            f"{path.name}: case-study STATE.md has {len(cs_state)} lines (expected 12..59)"
-        )
+    if cs_state is not None:
+        if not (12 <= len(cs_state) < 60):
+            errors.append(
+                f"{path.name}: case-study STATE.md has {len(cs_state)} lines (expected 12..59)"
+            )
+        before_state = text.split("<!-- validate:case-study-state-start -->", 1)[0][-350:]
+        if not re.search(rf"\*\*{len(cs_state)}\s+(?:linhas|lines)\*\*", before_state):
+            errors.append(
+                f"{path.name}: prose caption before case-study-state must match actual line count ({len(cs_state)})"
+            )
 
     overlay_headings = re.findall(r"^###\s+4\.[1-5]\s+.+$", text, re.MULTILINE)
     if len(overlay_headings) != 5:
