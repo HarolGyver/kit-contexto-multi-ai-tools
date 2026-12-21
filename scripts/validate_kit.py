@@ -14,13 +14,14 @@ BARE_DEVOPS_RE = re.compile(r"\bdevops\b", re.IGNORECASE)
 PERSONAL_PATH_RE = re.compile(r"/home/[A-Za-z0-9_.-]+/")
 DEPRECATED_GITLEAKS_RE = re.compile(r"\bgitleaks\s+protect\b")
 EOL_SPRING_BOOT_RE = re.compile(r"\bSpring\s+Boot\s+3\.5\b")
-NUMBERED_H2_RE = re.compile(r"^##\s+([1-6])\.\s+.+$", re.MULTILINE)
-FENCED_BLOCK_RE = re.compile(r"(`{3,}|~{3,})[^\n]*\n.*?\1", re.DOTALL)
-YAML_BLOCK_RE = re.compile(r"```ya?ml\n(.*?)```", re.DOTALL)
+NUMBERED_H2_RE = re.compile(r"^##\s+(\d+)\.\s+.+$", re.MULTILINE)
+FENCED_BLOCK_RE = re.compile(r"(`{3,}|~{3,})[^\n]*\r?\n.*?\1", re.DOTALL)
+YAML_BLOCK_RE = re.compile(r"(`{3,}|~{3,})ya?ml[^\n]*\r?\n(.*?)\1", re.DOTALL | re.IGNORECASE)
 USES_LINE_RE = re.compile(r"^\s*-?\s*uses:\s*(.+?)\s*$", re.MULTILINE)
 SHA_PINNED_USES_RE = re.compile(
-    r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}\s+#\s+v\d+(?:\.\d+)*"
+    r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}\s+#\s+v\d+\.\d+(?:\.\d+)?$"
 )
+SYMLINK_CMD_RE = re.compile(r"\bln\s+-[A-Za-z]*s[A-Za-z]*\s+")
 INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 
@@ -81,9 +82,10 @@ def validate_self(root: Path, errors: list[str]) -> None:
         errors.append(".gitignore: file is missing")
     else:
         gi_text = gitignore.read_text(encoding="utf-8")
+        gi_lines = {ln.strip() for ln in gi_text.splitlines()}
         for required in (".context/", ".env", "CLAUDE.local.md", "*.tfstate", ".terraform/"):
-            if required not in gi_text:
-                errors.append(f".gitignore: missing required DevSecOps pattern '{required}'")
+            if required not in gi_lines:
+                errors.append(f".gitignore: missing required DevSecOps line '{required}'")
 
     pr_tpl = root / ".github" / "pull_request_template.md"
     if not pr_tpl.is_file():
@@ -138,13 +140,13 @@ def validate_kit_doc(
 
     # Ensure no executable symlink instruction in code blocks
     for block_match in FENCED_BLOCK_RE.finditer(text):
-        if "ln -s " in block_match.group(0):
+        if SYMLINK_CMD_RE.search(block_match.group(0)):
             errors.append(f"{path.name}: fenced code block contains forbidden 'ln -s' symlink command")
 
     # Ensure every GitHub Action uses: line in YAML blocks is pinned to a 40-char commit SHA
     uses_count = 0
     for yaml_match in YAML_BLOCK_RE.finditer(text):
-        yaml_body = yaml_match.group(1)
+        yaml_body = yaml_match.group(2)
         for uses_match in USES_LINE_RE.finditer(yaml_body):
             uses_count += 1
             target = uses_match.group(1)
@@ -185,13 +187,13 @@ def validate_kit_doc(
                 f"{path.name}: prose caption before case-study-state must match actual line count ({len(cs_state)})"
             )
 
-    overlay_headings = re.findall(r"^###\s+4\.[1-5]\s+.+$", text, re.MULTILINE)
-    if len(overlay_headings) != 5:
+    overlay_ids = re.findall(r"^###\s+(4\.\d+)\s+.+$", text, re.MULTILINE)
+    if overlay_ids != ["4.1", "4.2", "4.3", "4.4", "4.5"]:
         errors.append(
-            f"{path.name}: expected 5 subsections under Section 4 (4.1..4.5: 4 Overlays + Hybrid Fusion), got {len(overlay_headings)}"
+            f"{path.name}: expected Section 4 subsections ['4.1'..'4.5'], got {overlay_ids}"
         )
 
-    return (len(sections), len(overlay_headings))
+    return (len(sections), len(overlay_ids))
 
 
 def validate_readme(path: Path, counterpart_rel: str, kit_rel: str, errors: list[str]) -> None:
@@ -216,6 +218,25 @@ def validate_readme(path: Path, counterpart_rel: str, kit_rel: str, errors: list
     for term in ("AGENTS.md", "DevSecOps", ".context/STATE.md", "2602.11988"):
         if term not in text:
             errors.append(f"{path.name}: missing key educational concept '{term}'")
+    for block_match in FENCED_BLOCK_RE.finditer(text):
+        if SYMLINK_CMD_RE.search(block_match.group(0)):
+            errors.append(f"{path.name}: fenced code block contains forbidden 'ln -s' symlink command")
+
+
+def validate_skill(path: Path, errors: list[str]) -> None:
+    if not path.is_file():
+        errors.append(f"{path.relative_to(REPO_ROOT)}: file is missing")
+        return
+    check_no_bare_devops(path, errors)
+    check_relative_links(path, errors)
+    text = path.read_text(encoding="utf-8")
+    if not text.startswith("---\n") or "\n---\n" not in text[4:]:
+        errors.append(f"{path.relative_to(REPO_ROOT)}: missing YAML frontmatter")
+        return
+    frontmatter = text[4:].split("\n---\n", 1)[0]
+    for field in ("name:", "description:"):
+        if field not in frontmatter:
+            errors.append(f"{path.relative_to(REPO_ROOT)}: frontmatter missing '{field}'")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -263,6 +284,7 @@ def main(argv: list[str] | None = None) -> int:
             "./kit-contexto-multi-ai-tools.en.md",
             errors,
         )
+        validate_skill(REPO_ROOT / "skills" / "multi-ai-context-kit" / "SKILL.md", errors)
 
     if errors:
         print(f"[FAIL] Scope '{args.scope}' failed with {len(errors)} error(s):", file=sys.stderr)

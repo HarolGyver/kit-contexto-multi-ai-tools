@@ -1,11 +1,12 @@
-🇧🇷 **Português (BR)** | 🇺🇸 [English](./README.en.md)
+# 🇧🇷 **Português (BR)** | 🇺🇸 [English](./README.en.md)
 
-# Kit Adaptativo de Contexto Multi-IA (Full-Stack & DevSecOps)
+## Kit Adaptativo de Contexto Multi-IA (Full-Stack & DevSecOps)
 
 Guia educativo e **Meta-Kit de Engenharia de Contexto** para criar, enriquecer e evoluir aplicações e infraestrutura cloud alternando livremente entre **Google Antigravity**, **Claude Code**, **OpenAI Codex** e **OpenCode** (além de Gemini CLI, Qwen Code e Kimi CLI) na mesma máquina local — **sem symlinks**, **sem desperdício de tokens** e **sem poluir o histórico Git**.
 
 - 📄 **Blueprint & Estudo de Caso Completo (PT-BR):** [kit-contexto-multi-ai-tools.md](./kit-contexto-multi-ai-tools.md)
 - 📄 **Full Blueprint & Case Study (English):** [kit-contexto-multi-ai-tools.en.md](./kit-contexto-multi-ai-tools.en.md)
+- 🧩 **Skill Reutilizável (`SKILL.md`):** [skills/multi-ai-context-kit/SKILL.md](./skills/multi-ai-context-kit/SKILL.md)
 - 🛡️ **Dogfooding Real neste Repositório:** [AGENTS.md](./AGENTS.md) + [scripts/validate_kit.py](./scripts/validate_kit.py)
 
 ---
@@ -71,23 +72,31 @@ flowchart LR
 ## 3. Os 4 Pilares Educativos de Engenharia de Contexto
 
 ### Pilar 1 — A Regra do Bonsai (`AGENTS.md` entre 45 e 75 linhas)
+
 Pense no `AGENTS.md` como um bonsai, nunca como uma enciclopédia. Ele é injetado em **todos os turnos** da conversa. Uma linha só merece entrar no `AGENTS.md` se mudar concretamente a decisão do agente e **não puder ser deduzida** lendo `package.json`, `pom.xml` ou a árvore de pastas:
+
 - **Entra:** *"Valores monetários usam `BigDecimal` com `RoundingMode.HALF_UP`"*, *"Toda query filtra por `organization_id`"*, *"Backend Terraform S3 exige `use_lockfile = true`"*, *"Actions pinadas por SHA de 40 caracteres"*.
 - **Fica de fora:** *"Escreva código limpo"*, *"A pasta `tests/` guarda os testes"*, citações bibliográficas ou regras de Kubernetes em um projeto que roda em Vercel serverless.
 
 ### Pilar 2 — Divulgação Progressiva (*Progressive Disclosure*) com Gatilhos
+
 Em vez de despejar toda a arquitetura no prompt inicial, o `AGENTS.md` termina com **Ponteiros de Contexto (*Context Pointers*)** que dizem exatamente **quando** abrir cada documento em `docs/`:
+
 - `docs/ARCHITECTURE.md` → aberto apenas ao criar novos módulos, cruzar camadas ou configurar integrações externas.
 - `docs/DECISIONS.md` → aberto ao lidar com trade-offs não-óbvios; inclui uma seção dedicada de **Armadilhas Conhecidas (*Landmines*)** para evitar que a próxima IA repita um erro já diagnosticado.
 - `docs/GLOSSARY.md` → vocabulário puro de negócio para impedir que uma IA chame o cliente de `Organization` e a outra crie `Tenant` ou `Account`.
 
 ### Pilar 3 — Formulação Positiva e Autonomia Graduada por Risco
+
 Modelos de linguagem respondem melhor a instruções positivas e verificáveis (*"Receba e retorne `record` DTOs validados com `@Valid` nos controllers"*) do que a listas extensas de negações. Além disso, a autonomia é dividida em duas faixas claras:
+
 - **Execução direta (com validação obrigatória no Quality Gate):** features escopadas, bugfixes, testes e refatorações locais.
 - **Alinhamento humano prévio obrigatório:** migrations SQL destrutivas, quebra de contrato público de API, mudanças em IAM/KMS/autenticação, novas dependências externas ou alterações em produção.
 
 ### Pilar 4 — DevSecOps Integrado desde o Primeiro Commit (*Shift-Left*)
+
 Segurança e frescor tecnológico (*Freshness Gate*) nascem embutidos nos perfis do kit:
+
 - Verificação ao vivo das versões estáveis antes de declarar imagens base, providers ou GitHub Actions;
 - Pinning obrigatório de GitHub Actions por **commit SHA completo de 40 caracteres** (`@<sha> # vX.Y.Z`) + autenticação cloud via **OIDC** (zero chaves estáticas);
 - Containers Docker multi-stage com usuário `non-root` e manifests Kubernetes com `securityContext` restritivo;
@@ -125,6 +134,7 @@ Quando uma aplicação combina código e infraestrutura (ex.: **Java + Docker + 
 ## 6. Tutorial Passo a Passo: Como Usar no Seu Dia a Dia
 
 ### Passo 1 — Inicializar um Projeto Novo (ou Existente) em 15 Segundos
+
 Abra sua ferramenta favorita (**Antigravity, Claude Code, Codex ou OpenCode**) na pasta do novo projeto e envie o prompt de bootstrap apontando para o Meta-Kit (use [kit-contexto-multi-ai-tools.md](./kit-contexto-multi-ai-tools.md) para projetos em português ou [kit-contexto-multi-ai-tools.en.md](./kit-contexto-multi-ai-tools.en.md) para projetos em inglês):
 
 ```text
@@ -138,12 +148,16 @@ Siga todas as regras da Seção 5.1 do Meta-Kit (Freshness Gate, AGENTS.md calib
 **O próprio agente fará todo o trabalho pesado:** consultará versões atuais, redigirá o `AGENTS.md` podado sob medida, estruturará `docs/ARCHITECTURE.md` e preparará `.context/` e `.gitignore`.
 
 ### Passo 2 — Trocar de Ferramenta de IA no Meio da Tarefa (Zero Commit WIP)
+
 Bateu limite de cota ou quer trocar do **Claude Code** para o **Antigravity / Codex / OpenCode**?
+
 1. **Antes de sair da IA atual:** peça para atualizar `.context/STATE.md` (< 60 linhas, incluindo o comando e o erro exato caso haja falha aberta) e `.context/PLAN.md`, sem criar commit WIP.
 2. **Ao abrir a próxima IA na mesma pasta:** peça para ler `.context/STATE.md`, `.context/PLAN.md` e `git status -sb` e executar direto a próxima ação exata. *(Veja a simulação completa com código real na Seção 6.2 do [Meta-Kit](./kit-contexto-multi-ai-tools.md)).*
 
 ### Passo 3 — Validar e Entregar via Pull Request Limpo
+
 Concluiu a entrega na branch `feat/...`?
+
 1. Rode o **Quality Gate + scanners DevSecOps** definidos no `AGENTS.md`.
 2. Verifique `git status -sb` (notando que `.context/` permanece fora do Git).
 3. Envie a branch, abra o Pull Request estruturado (`Resumo`, `Arquivos / Componentes impactados`, `Validação`) e finalize com `gh pr merge --squash --delete-branch`.
@@ -156,11 +170,13 @@ Este próprio repositório pratica *dogfooding* integral do padrão que ensina:
 
 ```text
 kit-contexto-multi-ai-tools/
-├── AGENTS.md                         # Regras Bonsai (48 linhas) que governam este repositório
+├── AGENTS.md                         # Regras Bonsai (57 linhas, < 4 KB) que governam este repositório
 ├── README.md                         # Guia educativo detalhado (Português - BR)
 ├── README.en.md                      # Detailed educational guide (English)
 ├── kit-contexto-multi-ai-tools.md    # Meta-Kit Mestre + Overlays + Estudo de Caso (PT-BR)
 ├── kit-contexto-multi-ai-tools.en.md # Master Meta-Kit + Overlays + Case Study (English)
+├── skills/multi-ai-context-kit/
+│   └── SKILL.md                      # Skill sob demanda (Progressive Disclosure) para bootstrap e handoff
 ├── scripts/validate_kit.py           # Suíte de validação automatizada (Python 3 stdlib)
 ├── .github/pull_request_template.md  # Template padronizado de Pull Request
 └── .gitignore                        # Proteção DevSecOps (.context/, .env*, *.tfstate*)
@@ -182,3 +198,7 @@ python3 scripts/validate_kit.py --scope all
   Como `.context/` é local, basta colar o conteúdo enxuto de `.context/STATE.md` na descrição do PR/issue ou enviá-lo em uma branch de trabalho temporária, limpando-o antes do merge na `main`.
 - **Quando devo criar `docs/GLOSSARY.md` e `docs/DECISIONS.md`?**
   Sob demanda (*lazy creation*): crie `GLOSSARY.md` assim que o primeiro conceito de negócio puder gerar ambiguidade de nomes, e registre um item em `DECISIONS.md` apenas quando uma escolha for difícil de reverter, não-óbvia e fruto de trade-off real.
+- **Posso pedir para o agente detectar automaticamente quando minha cota está acabando e salvar `.context/STATE.md`?**
+  Não é confiável isoladamente: agentes de IA **não enxergam** a telemetria de cota/rate-limit antes de tomar um erro `429`, e reescrever `.context/STATE.md` em todo turno desperdiçaria tokens (acelerando justamente o fim da cota). A melhor prática é **handoff por marcos** (ao concluir uma etapa testada, ao travar em um erro não trivial ou quando você avisar que vai trocar de ferramenta), apoiado por commits atômicos frequentes na branch.
+- **Qual é o melhor jeito de instalar o kit no Antigravity ou em outros agentes compatíveis com `SKILL.md`?**
+  Copie `skills/multi-ai-context-kit/SKILL.md` para sua pasta global de skills (ex.: `~/.gemini/config/skills/multi-ai-context-kit/SKILL.md`). Graças à divulgação progressiva, apenas o nome e a descrição curta ficam carregados no dia a dia — custo mínimo de tokens até você iniciar um projeto novo.

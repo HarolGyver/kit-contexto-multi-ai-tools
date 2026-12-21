@@ -1,6 +1,6 @@
-🇺🇸 **English** | 🇧🇷 [Português (BR)](./kit-contexto-multi-ai-tools.md)
+# 🇺🇸 **English** | 🇧🇷 [Português (BR)](./kit-contexto-multi-ai-tools.md)
 
-# Adaptive Multi-AI Context Meta-Kit (Full-Stack & DevSecOps)
+## Adaptive Multi-AI Context Meta-Kit (Full-Stack & DevSecOps)
 
 Master blueprint and complete case study for bootstrapping, enriching, and operating software and cloud infrastructure repositories across **Google Antigravity**, **Claude Code**, **OpenAI Codex**, and **OpenCode** (with extended compatibility for Gemini CLI, Qwen Code, and Kimi CLI) on the same local machine—**with zero symlinks**, **zero context bloat**, and **zero Git history pollution**.
 
@@ -35,6 +35,7 @@ Empirical research and official 2025–2026 specifications across leading AI cod
 - **Recommended Default (Ultra-Clean Root):** Keep **only `AGENTS.md`** at the repository root. **Antigravity, Claude Code, OpenAI Codex, OpenCode, Qwen Code, and Kimi CLI** ingest `AGENTS.md` automatically with zero extra files and zero broken symlinks across Windows, macOS, and Linux.
 - **Extended Compatibility Bridge (Zero Symlinks, Zero Prose):** Never write prose wrapper files saying *"Please read and follow AGENTS.md"* (which wastes an extra `Read` tool call every session and relies on model compliance). When supporting **Gemini CLI** or a **Claude Code** setup with tool-specific overrides:
   - Option for Gemini CLI with zero extra root files (`.gemini/settings.json`):
+
     ```json
     {
       "context": {
@@ -42,7 +43,9 @@ Empirical research and official 2025–2026 specifications across leading AI cod
       }
     }
     ```
+
   - Or a 1-line native load-time import inside `CLAUDE.md` or `GEMINI.md`:
+
     ```markdown
     @AGENTS.md
     ```
@@ -67,6 +70,7 @@ your-project/
 ```
 
 ### Context Budgets & Structural Golden Rules
+
 1. **`AGENTS.md` (45–75 lines, < 4 KB):** Injected on every turn. Zero obvious directory maps, zero academic citations, and zero rules for unused technologies.
 2. **`docs/` (Git-Tracked):** Delivered via Pull Requests to enrich `main` permanently. Read **on demand** when triggered by `AGENTS.md` context pointers.
 3. **`.context/` (Git-Ignored):** Shared across Antigravity, Claude Code, Codex, and OpenCode directly on local disk. Keeps `main` and PR diffs 100% free of transient debugging notes.
@@ -227,12 +231,14 @@ CLAUDE.local.md
 *.pem
 *.key
 *.p12
+*.pfx
 *credentials*.json
 
 # Terraform / Cloud state & variables
 .terraform/
 *.tfstate
 *.tfstate.*
+crash.log
 *.tfvars
 !*.tfvars.example
 ```
@@ -326,6 +332,7 @@ jobs:
 ### 4.5 Hybrid Composition Rule (App + DevSecOps)
 
 When a repository houses both application code and cloud infrastructure (e.g., **Java API + Docker + Terraform AWS**, or **Next.js + Docker + GitHub Actions**):
+
 1. **Lean Fusion in `AGENTS.md`:** Merge only the **3 to 4 highest-impact application invariants** + the **3 to 4 DevSecOps invariants for artifacts physically present in the repo** (e.g., omit Kubernetes rules when deploying to AWS ECS Fargate or Vercel serverless).
 2. **Hard 75-Line Ceiling:** If the combined rules exceed 75 lines, push detailed module matrices, VPC/IAM topologies, and caching charts down into `docs/ARCHITECTURE.md`, keeping `AGENTS.md` focused strictly on behavioral invariants and the unified *Quality Gate*.
 
@@ -446,7 +453,7 @@ Always use `./mvnw` and verify clean output before opening a Pull Request:
 ```
 <!-- validate:case-study-agents-end -->
 
-Alongside `AGENTS.md`, bootstrap captures in `docs/GLOSSARY.md` that `Organization` (never `Tenant`/`Account`), `ChargeIntent`, and `LedgerEntry` are the sole canonical terms, and records a critical landmine in `docs/DECISIONS.md`: *"PostgreSQL `SERIALIZABLE` triggers retry storms under concurrent webhook bursts; use `READ COMMITTED` + unique constraint `(organization_id, idempotency_key)` with atomic `INSERT ... ON CONFLICT DO NOTHING`"*.
+Alongside `AGENTS.md`, bootstrap captures in `docs/GLOSSARY.md` that `Organization` (never `Tenant`/`Account`), `ChargeIntent`, and `LedgerEntry` are the sole canonical terms, and records a critical landmine in `docs/DECISIONS.md` (`ADR-002`): *"PostgreSQL `SERIALIZABLE` triggers retry storms under concurrent webhook bursts; use `READ COMMITTED` + unique constraint `(organization_id, idempotency_key)` with atomic `INSERT ... ON CONFLICT DO NOTHING`"*.
 
 #### Stage 2 — Implementation in Claude Code & Quota Cutoff on a Failing Test
 
@@ -485,6 +492,7 @@ Implement idempotent `POST /v1/charges` keyed by `(organization_id, idempotency_
 #### Stage 3 — Instant Resume in OpenCode / Codex & Clean PR Delivery
 
 Opening **OpenCode** (or **OpenAI Codex**) in the same directory and running the resume prompt (Section 5.2) resolves the blocker in **a single turn** without re-exploring the codebase:
+
 1. The agent automatically loads `AGENTS.md`, reads `.context/STATE.md`, and checks `ADR-002` in `docs/DECISIONS.md`.
 2. Refactors `CreateChargeUseCase.java:64` to atomic `INSERT ... ON CONFLICT DO NOTHING`.
 3. Runs `./mvnw spotless:check checkstyle:check verify` (8/8 green) plus `gitleaks git --pre-commit --staged && hadolint Dockerfile && terraform -chdir=infra fmt -check -recursive && terraform -chdir=infra validate && trivy config --severity HIGH,CRITICAL .` (0 findings).
@@ -494,10 +502,10 @@ Opening **OpenCode** (or **OpenAI Codex**) in the same directory and running the
 
 ### 6.3 Verified Primary Sources & Technical References
 
-1. **Open `AGENTS.md` Standard (Agentic AI Foundation / Linux Foundation):** https://agents.md
-2. **Empirical Study on Coding Agent Context Bloat (ETH Zurich, 2026):** Gloaguen et al., *"Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?"*, https://arxiv.org/abs/2602.11988
-3. **Claude Code — Memory, Native `AGENTS.md` & `@path` Imports:** https://code.claude.com/docs/en/memory
-4. **Google Antigravity — Workspace Rules, Budgets & `@` References:** https://antigravity.google/docs/rules.md
-5. **OpenAI Codex — Hierarchical `AGENTS.md` Discovery & Byte Budgets:** https://github.com/openai/codex/blob/main/codex-rs/core/src/agents_md.rs
-6. **OpenCode — Rules Discovery, `AGENTS.md` Precedence & `opencode.jsonc`:** https://opencode.ai/docs/rules/
-7. **Gemini CLI — `GEMINI.md`, `@file` Imports & `context.fileName`:** https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/gemini-md.md
+1. **Open `AGENTS.md` Standard (Agentic AI Foundation / Linux Foundation):** <https://agents.md>
+2. **Empirical Study on Coding Agent Context Bloat (ETH Zurich, 2026):** Gloaguen et al., *"Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?"*, <https://arxiv.org/abs/2602.11988>
+3. **Claude Code — Memory, Native `AGENTS.md` & `@path` Imports:** <https://code.claude.com/docs/en/memory>
+4. **Google Antigravity — Workspace Rules, Budgets & `@` References:** <https://antigravity.google/docs/rules.md>
+5. **OpenAI Codex — Hierarchical `AGENTS.md` Discovery & Byte Budgets:** <https://github.com/openai/codex/blob/main/codex-rs/core/src/agents_md.rs>
+6. **OpenCode — Rules Discovery, `AGENTS.md` Precedence & `opencode.jsonc`:** <https://opencode.ai/docs/rules/>
+7. **Gemini CLI — `GEMINI.md`, `@file` Imports & `context.fileName`:** <https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/gemini-md.md>
