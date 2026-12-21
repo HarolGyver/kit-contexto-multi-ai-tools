@@ -60,6 +60,8 @@ Em fluxos locais onde todas as ferramentas de IA operam sobre a **mesma máquina
 seu-projeto/
 ├── AGENTS.md                 # [GIT] Núcleo Bonsai (≤ 75 linhas, < 4 KB) adaptado à stack real do projeto
 ├── .gitignore                # [GIT] Bloqueia .context/, segredos (.env*), chaves e *.tfstate*
+├── .github/                  # [GIT] Template de PR + workflow mínimo de CI rodando o Quality Gate da stack
+├── LICENSE / SECURITY.md     # [GIT] Governança padrão para repositórios públicos (+ CONTRIBUTING.md, CHANGELOG.md)
 ├── docs/                     # [GIT] Memória PERMANENTE — evolui com o produto e sobe via PR para main
 │   ├── ARCHITECTURE.md       # Fronteiras entre módulos, integrações, variáveis exigidas e SLOs/custos
 │   ├── DECISIONS.md          # ADRs enxutos (append-only) + Armadilhas Conhecidas (Landmines)
@@ -355,6 +357,7 @@ Regras obrigatórias de geração:
 2. Crie apenas `AGENTS.md` na raiz (sem symlinks), mesclando somente os Stack Overlays aplicáveis à nossa stack real e mantendo o resultado final em **≤ 75 linhas** (< 4 KB), sem piso artificial, sem citações acadêmicas e sem placeholders vazios.
 3. Crie `docs/ARCHITECTURE.md` adaptado à nossa arquitetura, `docs/DECISIONS.md` apenas se já houver decisão arquitetural inicial real, e `docs/GLOSSARY.md` se houver termos centrais de domínio.
 4. Configure `.gitignore` com higiene DevSecOps (incluindo `.context/`, `.env*`, `CLAUDE.local.md`, chaves e `*.tfstate*`) e inicialize `.context/STATE.md` (< 60 linhas) e `.context/PLAN.md` com o plano da primeira entrega.
+5. Para repositórios públicos, crie também a governança padrão (`LICENSE` MIT, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `.github/pull_request_template.md`) e um workflow mínimo `.github/workflows/ci.yml` executando o Quality Gate real da stack com `permissions: contents: read` e Actions pinadas por commit SHA de 40 caracteres verificados ao vivo.
 ```
 
 ### 5.2 Protocolo de Troca Local de Ferramenta (Handoff em 10 Segundos, Zero Commit WIP)

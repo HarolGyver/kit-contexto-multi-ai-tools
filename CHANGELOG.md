@@ -3,6 +3,11 @@
 Todas as mudanças relevantes deste repositório são documentadas aqui.  
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento semântico.
 
+## [1.2.0] - 2026-12-21
+
+### Adicionado
+- Bootstrap de governança para repositórios públicos (`LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `.github/pull_request_template.md`) e workflow mínimo `.github/workflows/ci.yml` da stack adicionado à skill `multi-ai-context-kit` e aos prompts de bootstrap (PT-BR e EN).
+
 ## [1.1.0] - 2026-12-21
 
 ### Adicionado
