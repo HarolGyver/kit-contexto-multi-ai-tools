@@ -18,6 +18,7 @@ USES_LINE_RE = re.compile(r"^\s*-?\s*uses:\s*(.+?)\s*$", re.MULTILINE)
 SHA_PINNED_USES_RE = re.compile(
     r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}\s+#\s+v\d+(?:\.\d+)*"
 )
+INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 
 
@@ -47,7 +48,7 @@ def check_no_bare_devops(path: Path, errors: list[str]) -> None:
 
 def check_relative_links(path: Path, errors: list[str]) -> None:
     text = path.read_text(encoding="utf-8")
-    prose_only = FENCED_BLOCK_RE.sub("", text)
+    prose_only = INLINE_CODE_RE.sub("", FENCED_BLOCK_RE.sub("", text))
     for match in MD_LINK_RE.finditer(prose_only):
         raw_target = match.group(1).strip()
         if (

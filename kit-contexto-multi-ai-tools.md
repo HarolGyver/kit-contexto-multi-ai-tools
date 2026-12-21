@@ -395,7 +395,7 @@ Continue diretamente a próxima ação exata definida em `.context/STATE.md` —
 
 #### Etapa 1 — Bootstrap no Antigravity (Fusão Overlay Java + Overlay DevSecOps)
 
-Ao rodar o Prompt de Bootstrap (Seção 5.1), o Antigravity gera o `AGENTS.md` cirúrgico abaixo (exatas **52 linhas**, zero código morto):
+Ao rodar o Prompt de Bootstrap (Seção 5.1), o Antigravity gera o `AGENTS.md` cirúrgico abaixo (exatas **46 linhas**, zero código morto):
 
 <!-- validate:case-study-agents-start -->
 ```markdown
