@@ -60,6 +60,8 @@ When switching between AI agents on the **same local machine and workspace direc
 your-project/
 ├── AGENTS.md                 # [GIT] Bonsai Core (≤ 75 lines, < 4 KB) tailored to the project's exact stack
 ├── .gitignore                # [GIT] Blocks .context/, secrets (.env*), private keys, and *.tfstate*
+├── .github/                  # [GIT] PR template + minimal CI workflow running the stack's Quality Gate
+├── LICENSE / SECURITY.md     # [GIT] Standard governance for public repos (+ CONTRIBUTING.md, CHANGELOG.md)
 ├── docs/                     # [GIT] PERMANENT Memory — evolves with the codebase and merges via PR to main
 │   ├── ARCHITECTURE.md       # Module boundaries, external integrations, required env vars, SLOs/FinOps
 │   ├── DECISIONS.md          # Lean append-only ADRs + Known Landmines (Gotchas)
@@ -354,6 +356,7 @@ Mandatory generation rules:
 2. Create only `AGENTS.md` at the repository root (zero symlinks), merging strictly the Stack Overlays matching our real stack and keeping the output **≤ 75 lines** (< 4 KB) with no artificial minimum, zero academic citations, and zero unfilled placeholders.
 3. Create `docs/ARCHITECTURE.md` tailored to our system boundaries, `docs/DECISIONS.md` only if a real architectural trade-off already exists, and `docs/GLOSSARY.md` if core domain terms are established.
 4. Configure `.gitignore` with DevSecOps hygiene (including `.context/`, `.env*`, `CLAUDE.local.md`, private keys, and `*.tfstate*`) and initialize `.context/STATE.md` (< 60 lines) and `.context/PLAN.md` for our initial deliverable.
+5. For public repositories, also bootstrap standard governance (`LICENSE` MIT, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `.github/pull_request_template.md`) and a minimal `.github/workflows/ci.yml` running the stack's real Quality Gate with `permissions: contents: read` and live-verified 40-char SHA-pinned GitHub Actions.
 ```
 
 ### 5.2 Local AI Tool Switch Protocol (10-Second Handoff, Zero WIP Commits)

@@ -23,6 +23,9 @@ Bootstrap and maintain portable, lean repository context across **Google Antigra
    - Permanent (Git-tracked, merges via PR to `main`): `docs/ARCHITECTURE.md`; create `docs/DECISIONS.md` (append-only ADRs meeting costly + non-obvious + real trade-off + *Known Landmines*) and `docs/GLOSSARY.md` (pure domain vocabulary) lazily as needed.
    - Ephemeral (Git-ignored local handoff): `.context/STATE.md` (< 60 lines) and `.context/PLAN.md`.
 5. **Harden `.gitignore`:** Ensure `.context/`, `CLAUDE.local.md`, `.env`, `.env.*` (`!.env.example`), `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*credentials*.json`, `.terraform/`, `*.tfstate`, `*.tfstate.*`, `crash.log`, and `*.tfvars` (`!*.tfvars.example`) are ignored.
+6. **Bootstrap public-repo governance & starter CI/CD (default for public/learning repos):**
+   - Add `LICENSE` (MIT unless specified otherwise), `CONTRIBUTING.md` (branch → checks → PR workflow), `SECURITY.md` (private reporting via GitHub Security Advisories + DevSecOps invariants), `CHANGELOG.md` (Keep a Changelog + SemVer), and `.github/pull_request_template.md`.
+   - Add a minimal `.github/workflows/ci.yml` running the detected stack's real Quality Gate with `permissions: contents: read`, `timeout-minutes`, `concurrency`, and third-party actions pinned to **live-verified 40-char commit SHAs** (`@<sha> # vX.Y.Z`).
 
 ## Handoff Protocol (Milestone-Driven, Not Quota-Guessing)
 
