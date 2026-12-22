@@ -87,7 +87,7 @@ def validate_self(root: Path, errors: list[str]) -> None:
         gi_lines = {ln.strip() for ln in gi_text.splitlines()}
         if ".context/" in gi_lines:
             errors.append(".gitignore: must NOT ignore '.context/' (STATE.md/PLAN.md are now Git-tracked)")
-        for required in (".env", "CLAUDE.local.md", "*.tfstate", ".terraform/"):
+        for required in (".env", "CLAUDE.local.md", "*.tfstate", ".terraform/", "imports.tf"):
             if required not in gi_lines:
                 errors.append(f".gitignore: missing required DevSecOps line '{required}'")
 
