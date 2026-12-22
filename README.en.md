@@ -38,15 +38,15 @@ flowchart LR
         KIT["Meta-Kit + Stack Overlays (Java, Node, Next, DevSecOps)"]
     end
 
-    subgraph GitMemory["2. Permanent Git Memory (Merges via PR -> main)"]
+    subgraph GitMemory["2. Structural Memory in Git (docs/)"]
         AGENTS["AGENTS.md (Bonsai Core: <= 75 lines)"]
         ARCH["docs/ARCHITECTURE.md (Boundaries & Integrations)"]
         DEC["docs/DECISIONS.md (Lean ADRs & Landmines)"]
         GLOSS["docs/GLOSSARY.md (Domain Vocabulary)"]
     end
 
-    subgraph LocalMemory["3. Ephemeral Local Memory (.gitignore — Zero WIP Commits)"]
-        STATE[".context/STATE.md (Session snapshot < 60 lines)"]
+    subgraph LocalMemory["3. Operational Memory Tracked in Git (.context/)"]
+        STATE[".context/STATE.md (Updated per request < 60 lines)"]
         PLAN[".context/PLAN.md (Tactical branch checklist)"]
     end
 
@@ -114,7 +114,7 @@ Security and toolchain freshness are baked directly into every generated project
 | **OpenCode** | Reads `AGENTS.md` natively (`AGENTS.md` strictly takes precedence over `CLAUDE.md`). | Optional: `instructions` array in `opencode.jsonc`. |
 | **Gemini CLI / Qwen / Kimi** | Current Qwen and Kimi (`${KIMI_AGENTS_MD}`) read `AGENTS.md` directly. | For Gemini CLI: `.gemini/settings.json` with `"fileName": ["AGENTS.md", "GEMINI.md"]` or `GEMINI.md` containing `@./AGENTS.md`. |
 
-> **Technical note on `.context/STATE.md` and `.gitignore`:** Listing `.context/` in `.gitignore` hides it only from fuzzy file pickers and directory globs. **All 4 primary AI agents** read and write `.context/STATE.md` directly via their native file tools (`Read` / `read_file` / `read`) because the exact relative path is declared in `AGENTS.md`.
+> **Important note on `.context/` in Git (DevSecOps):** `.context/STATE.md` and `.context/PLAN.md` are **tracked in Git** (not gitignored) and updated **after every completed request**, ensuring any `git clone`/`git pull` brings the latest context immediately. For security, **never** store secrets, tokens, personal data, or sensitive absolute local paths inside these files.
 
 ---
 
@@ -147,19 +147,21 @@ Follow all Section 5.1 rules in the Meta-Kit (Freshness Gate, root AGENTS.md at 
 
 **The active agent handles all authoring automatically:** verifying live versions, composing a pruned `AGENTS.md`, drafting `docs/ARCHITECTURE.md`, and initializing `.context/` + `.gitignore`.
 
-### Step 2 — Switch AI Tools Mid-Feature (Zero WIP Commits)
+### Step 2 — Continuous Context Sync & AI Tool Switching (Git-Tracked)
 
-Hit a rate limit or want to switch from **Claude Code** to **Antigravity / Codex / OpenCode**?
+After every completed request, the agent updates `.context/STATE.md` (< 60 lines, zero secrets/local paths) and `.context/PLAN.md`. Running `git push` publishes that context to GitHub automatically.
 
-1. **Before closing Tool A:** ask it to overwrite `.context/STATE.md` (< 60 lines, including exact command and literal error if a test is red) and update `.context/PLAN.md`, with no WIP commit.
-2. **Upon opening Tool B in the same folder:** ask it to read `.context/STATE.md`, `.context/PLAN.md`, and `git status -sb`, and execute the exact next action immediately. *(See the complete production walkthrough in Section 6.2 of the [Meta-Kit](./kit-contexto-multi-ai-tools.en.md)).*
+To switch AI tools in the same folder or on another machine (after `git pull`):
+
+1. Open the next AI tool (**Antigravity, Claude Code, Codex, or OpenCode**).
+2. Ask it to read `.context/STATE.md`, `.context/PLAN.md`, and `git status -sb`, and execute the exact next action immediately. *(See the complete walkthrough in Section 6.2 of the [Meta-Kit](./kit-contexto-multi-ai-tools.en.md)).*
 
 ### Step 3 — Validate & Deliver via Clean Pull Request
 
 Once implementation on `feat/...` is complete:
 
 1. Run the full **Quality Gate + DevSecOps scanners** listed in `AGENTS.md`.
-2. Check `git status -sb` (confirming `.context/` stays untracked and ignored).
+2. Check `git status -sb` (confirming `.context/STATE.md` and `.context/PLAN.md` are updated and free of secrets, and no `.env*` files are staged).
 3. Push the branch, open a structured Pull Request (`Summary`, `Impacted Files / Components`, `Validation`), and merge cleanly with `gh pr merge --squash --delete-branch`.
 
 ---
@@ -185,7 +187,8 @@ kit-contexto-multi-ai-tools/
 ├── CONTRIBUTING.md                   # Contribution guide
 ├── SECURITY.md                       # DevSecOps security policy
 ├── CHANGELOG.md                      # Version history
-└── .gitignore                        # DevSecOps protection (.context/, .env*, *.tfstate*)
+├── .context/                         # State & plan updated after every request (Git-tracked)
+└── .gitignore                        # DevSecOps protection (.env*, *.tfstate*, CLAUDE.local.md)
 ```
 
 Run the automated test suite locally to verify the same checks enforced in CI (Bonsai `≤ 75` line ceiling, PT-BR ↔ EN structural parity, relative link resolution, strict `DevSecOps` terminology, 40-char SHA pinning format, zero unfilled placeholders in case-study blocks, and governance/CI presence — live existence/freshness checks against the GitHub API remain part of the *Freshness Gate*):
@@ -201,10 +204,10 @@ python3 scripts/validate_kit.py --scope all
 - **Why keep academic citations (such as the ETH Zurich study) out of generated project `AGENTS.md` files?**
   Citations educate human engineers reviewing the methodology, not the LLM generating code at runtime. Keeping citations inside this reference repository saves tokens on every turn across your production apps.
 - **What if I need to hand off work across two different machines or a cloud-only agent?**
-  Because `.context/` lives locally by default, you can paste `.context/STATE.md` into the issue/PR comment or push a temporary working branch — **always redacting any secrets, tokens, personal data, or sensitive local environment details first**, and cleaning it up before merging to `main`.
+  Because `.context/STATE.md` and `.context/PLAN.md` are tracked in Git and updated after every request, simply `git push` and then `git clone`/`git pull` on the other machine — always keeping zero secrets, tokens, or personal paths inside these files.
 - **When should `docs/GLOSSARY.md` and `docs/DECISIONS.md` be created?**
   Lazily: create `GLOSSARY.md` as soon as the first domain term risks synonym drift, and add an entry to `DECISIONS.md` only when a choice is costly to reverse, non-obvious without context, and selected over genuine alternatives.
-- **Can I ask the agent to automatically detect low quota and save `.context/STATE.md`?**
-  Not reliably on its own: AI agents **cannot inspect** billing or rate-limit telemetry before hitting a `429` error, and rewriting `.context/STATE.md` on every turn burns extra tokens (accelerating quota exhaustion). Best practice is **milestone-driven handoff** (checkpointing after a green test milestone, when hitting a non-trivial blocker, or when you explicitly signal a tool switch), backed by small atomic Git commits on the active branch.
+- **When should `.context/STATE.md` and `.context/PLAN.md` be updated?**
+  After **every completed request** (feature, bugfix, refactor, or doc edit), keeping `.context/STATE.md` under 60 lines so any AI agent can pick up seamlessly at any time.
 - **What is the best way to install this kit in Antigravity or other `SKILL.md`-compatible tools?**
   Copy `skills/multi-ai-context-kit/SKILL.md` into your global skills directory (e.g., `~/.gemini/config/skills/multi-ai-context-kit/SKILL.md`). Thanks to progressive disclosure, only the short name and description remain loaded—near-zero token overhead until you bootstrap or hand off a project.

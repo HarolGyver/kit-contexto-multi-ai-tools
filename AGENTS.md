@@ -16,15 +16,14 @@ Projetado para operação fluida entre Antigravity, Claude Code, OpenAI Codex e 
 - **Zero Symlinks:** Priorize `AGENTS.md` nativo na raiz e `@AGENTS.md` / `.gemini/settings.json` apenas como ponte opcional.
 - **Pinning por SHA:** Pine toda GitHub Action com commit SHA de 40 caracteres (`@<sha> # vX.Y.Z`) verificado ao vivo no *Freshness Gate*.
 - **State Locking Nativo:** Exija `use_lockfile = true` em exemplos de backend S3 do Terraform na AWS.
-- **Higiene de Segredos:** Nunca versione `.env*`, chaves privadas, tokens, `*.tfstate*` ou arquivos de `.context/`.
+- **Contexto por Solicitação:** Atualize `.context/STATE.md` (< 60 linhas) e `.context/PLAN.md` ao concluir cada pedido (versionados no Git).
+- **Higiene de Segredos:** Nunca versione `.env*`, chaves, tokens, `*.tfstate*` ou segredos/dados pessoais em `.context/`.
 
 ## Fronteiras Arquiteturais
 
-- Mantenha o Meta-Kit 100% autocontido em Markdown, sem exigir scripts externos de bootstrap nos projetos-alvo.
-- Restrinja `scripts/validate_kit.py` à biblioteca padrão do Python 3.12+ (zero pacotes externos).
-- Mantenha citações acadêmicas e fontes primárias apenas nos documentos educativos do Kit, nunca no `AGENTS.md` gerado em projetos-alvo.
-- Preserve os marcadores HTML `validate:case-study-*` ao redor dos exemplos aferidos automaticamente no estudo de caso.
-- Entregue alterações sempre via branch Conventional Commits (`feat/`, `fix/`, `docs/`, `chore/`, `refactor/`) e Pull Request.
+- Mantenha `kit-contexto-multi-ai-tools` 100% em Markdown; restrinja `scripts/validate_kit.py` à stdlib Python 3.12+.
+- Mantenha citações acadêmicas apenas nos docs do Kit e preserve marcadores `validate:case-study-*` no estudo de caso.
+- Entregue sempre via branch Conventional Commits (`feat/`, `fix/`, `docs/`, `chore/`, `refactor/`) e Pull Request.
 
 ## Autonomia Graduada por Risco
 
@@ -33,7 +32,7 @@ Projetado para operação fluida entre Antigravity, Claude Code, OpenAI Codex e 
   - Atualização de SHAs e versões estáveis verificadas em fontes oficiais (*Freshness Gate*).
   - Evolução de asserções determinísticas em `scripts/validate_kit.py`.
 - **Alinhar antes com o humano:**
-  - Alteração da arquitetura de Memória Dual (`docs/` permanente vs. `.context/` efêmero).
+  - Alteração da arquitetura de Memória Dual (`docs/` estrutural vs. `.context/` operacional versionado).
   - Adição, remoção ou reestruturação dos 4 *Stack Overlays* principais.
   - Mudança de visibilidade, licença ou governança de branches do repositório.
 

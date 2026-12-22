@@ -59,15 +59,15 @@ Em fluxos locais onde todas as ferramentas de IA operam sobre a **mesma máquina
 ```text
 seu-projeto/
 ├── AGENTS.md                 # [GIT] Núcleo Bonsai (≤ 75 linhas, < 4 KB) adaptado à stack real do projeto
-├── .gitignore                # [GIT] Bloqueia .context/, segredos (.env*), chaves e *.tfstate*
+├── .gitignore                # [GIT] Bloqueia segredos (.env*), chaves, CLAUDE.local.md e *.tfstate* (mantém .context/)
 ├── .github/                  # [GIT] Template de PR + workflow mínimo de CI rodando o Quality Gate da stack
 ├── LICENSE / SECURITY.md     # [GIT] Governança padrão para repositórios públicos (+ CONTRIBUTING.md, CHANGELOG.md)
-├── docs/                     # [GIT] Memória PERMANENTE — evolui com o produto e sobe via PR para main
+├── docs/                     # [GIT] Memória ESTRUTURAL — evolui com o produto e sobe via PR para main
 │   ├── ARCHITECTURE.md       # Fronteiras entre módulos, integrações, variáveis exigidas e SLOs/custos
 │   ├── DECISIONS.md          # ADRs enxutos (append-only) + Armadilhas Conhecidas (Landmines)
 │   └── GLOSSARY.md           # Vocabulário canônico do domínio (criado sob demanda, sem código)
-└── .context/                 # [LOCAL / .gitignore] Memória EFÊMERA de sessão — zero commits WIP
-    ├── STATE.md              # Fotografia exata da sessão atual (< 60 linhas, sobrescrito a cada troca)
+└── .context/                 # [GIT] Memória OPERACIONAL — atualizada após cada solicitação e enviada no push
+    ├── STATE.md              # Fotografia exata da sessão atual (< 60 linhas, sobrescrito a cada solicitação)
     └── PLAN.md               # Checklist tático da branch/entrega em andamento
 ```
 
@@ -75,8 +75,8 @@ seu-projeto/
 
 1. **`AGENTS.md` (≤ 75 linhas, < 4 KB):** Carregado em 100% dos turnos. Zero descrições óbvias de pastas, zero citações acadêmicas e zero regras de tecnologias ausentes no repositório.
 2. **`docs/` (Versionado no Git):** Sobe nos Pull Requests e enriquece a `main` permanentemente. Lido pelos agentes **sob demanda** através dos gatilhos definidos no `AGENTS.md`.
-3. **`.context/` (Ignorado no Git):** Compartilhado via disco local entre Antigravity, Claude Code, Codex e OpenCode. Elimina commits `wip:` sujos e impede conflitos ou vazamento de rascunhos no *squash & merge* para a `main`.
-4. **Nota de Contingência (Agentes 100% em Nuvem ou Monorepos):** Se um dia precisar transferir sessão para outra máquina ou sandbox web remoto, envie um `git stash` / branch temporária ou copie `.context/STATE.md` na descrição da issue/PR — **revisando e removendo antes quaisquer segredos, tokens, dados pessoais ou detalhes locais sensíveis**. Se um repositório simples crescer para monorepo (`apps/web`, `services/api`), mantenha invariantes globais no `AGENTS.md` raiz e crie um `AGENTS.md` local (< 40 linhas) apenas no subpacote que exigir comandos próprios.
+3. **`.context/` (Versionado no Git):** Atualizado **ao final de cada solicitação concluída** e enviado no `git push` para o GitHub. Assim, qualquer máquina ou agente que fizer `clone`/`pull` já recebe `STATE.md` e `PLAN.md` em dia. **Regra DevSecOps:** nunca grave segredos, tokens, dados pessoais ou caminhos absolutos locais em `.context/`.
+4. **Nota para Monorepos:** Se um repositório simples crescer para monorepo (`apps/web`, `services/api`), mantenha invariantes globais no `AGENTS.md` raiz e crie um `AGENTS.md` local (< 40 linhas) apenas no subpacote que exigir comandos próprios.
 
 ---
 
@@ -115,7 +115,7 @@ Execute e confirme saída limpa antes de abrir Pull Request:
 - **Ao criar módulos, cruzar fronteiras entre camadas ou integrar serviços externos:** leia `docs/ARCHITECTURE.md`.
 - **Ao enfrentar escolha arquitetural não-óbvia ou comportamento inesperado:** consulte `docs/DECISIONS.md` (verifique *Armadilhas Conhecidas*).
 - **Ao nomear entidades, eventos, tabelas ou endpoints de negócio:** siga os termos canônicos de `docs/GLOSSARY.md`.
-- **Ao pausar sessão ou trocar de ferramenta de IA:** atualize `.context/STATE.md` (< 60 linhas) e `.context/PLAN.md` no disco local.
+- **Ao concluir cada solicitação do usuário ou trocar de ferramenta de IA:** atualize `.context/STATE.md` (< 60 linhas, sem segredos nem caminhos locais) e `.context/PLAN.md` e inclua-os no `git push`.
 ```
 
 ### 3.2 Modelo `docs/ARCHITECTURE.md`
@@ -172,9 +172,9 @@ Execute e confirme saída limpa antes de abrir Pull Request:
 | `[Ex.: Organization]` | Pessoa jurídica contratante e unidade raiz de isolamento de dados. | `Account`, `Company`, `Client` |
 ```
 
-### 3.5 Modelos Efêmeros `.context/STATE.md` e `.context/PLAN.md` (Fora do Git)
+### 3.5 Modelos Operacionais `.context/STATE.md` e `.context/PLAN.md` (Versionados no Git)
 
-**`.context/STATE.md` (Sobrescrever a cada troca de IA — manter sempre abaixo de 60 linhas):**
+**`.context/STATE.md` (Atualizar após cada solicitação concluída — manter abaixo de 60 linhas e sem segredos/paths locais):**
 
 ```markdown
 # Estado Operacional da Sessão
@@ -223,8 +223,7 @@ Base / Último commit: `hash — mensagem`
 ### 3.6 Bloco Obrigatório `.gitignore` (Higiene DevSecOps)
 
 ```gitignore
-# Local multi-AI session handoff (never committed)
-.context/
+# Local-only AI preferences (`.context/` is tracked in Git for cross-machine sync)
 CLAUDE.local.md
 
 # Secrets, keys, and local environment configs
@@ -356,17 +355,16 @@ Regras obrigatórias de geração:
 1. Antes de fixar versões, imagens base ou GitHub Actions, verifique as releases estáveis atuais em fontes oficiais (Freshness Gate).
 2. Crie apenas `AGENTS.md` na raiz (sem symlinks), mesclando somente os Stack Overlays aplicáveis à nossa stack real e mantendo o resultado final em **≤ 75 linhas** (< 4 KB), sem piso artificial, sem citações acadêmicas e sem placeholders vazios.
 3. Crie `docs/ARCHITECTURE.md` adaptado à nossa arquitetura, `docs/DECISIONS.md` apenas se já houver decisão arquitetural inicial real, e `docs/GLOSSARY.md` se houver termos centrais de domínio.
-4. Configure `.gitignore` com higiene DevSecOps (incluindo `.context/`, `.env*`, `CLAUDE.local.md`, chaves e `*.tfstate*`) e inicialize `.context/STATE.md` (< 60 linhas) e `.context/PLAN.md` com o plano da primeira entrega.
+4. Configure `.gitignore` com higiene DevSecOps (mantendo `.context/` **versionado** para subir no push, e ignorando `.env*`, `CLAUDE.local.md`, chaves e `*.tfstate*`) e inicialize `.context/STATE.md` (< 60 linhas, sem segredos) e `.context/PLAN.md` com o plano da primeira entrega.
 5. Para repositórios públicos, crie também a governança padrão (`LICENSE` MIT, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `.github/pull_request_template.md`) e um workflow mínimo `.github/workflows/ci.yml` executando o Quality Gate real da stack com `permissions: contents: read` e Actions pinadas por commit SHA de 40 caracteres verificados ao vivo.
 ```
 
-### 5.2 Protocolo de Troca Local de Ferramenta (Handoff em 10 Segundos, Zero Commit WIP)
+### 5.2 Protocolo de Atualização Contínua e Troca de Ferramenta (Versionado no Git)
 
-**Ao pausar ou atingir limite na Ferramenta A:**
+**Regra padrão (ao concluir cada solicitação):**
 
 ```text
-Vou continuar esta tarefa em outra ferramenta de IA aqui na mesma pasta local.
-Atualize `.context/STATE.md` (< 60 linhas) com objetivo, estado verificado, erro literal (se houver, com o comando que o reproduz) e próxima ação exata; atualize `.context/PLAN.md` marcando o que já foi validado; e registre em `docs/DECISIONS.md` apenas se tomamos alguma decisão difícil de reverter. Não crie commit WIP.
+Após concluir a solicitação, atualize `.context/STATE.md` (< 60 linhas) com objetivo, estado verificado, erro literal (se houver, com o comando que o reproduz) e próxima ação exata; atualize `.context/PLAN.md` marcando o que já foi validado; e registre em `docs/DECISIONS.md` apenas se tomamos alguma decisão difícil de reverter. Nunca grave segredos, tokens ou caminhos pessoais em `.context/`. Inclua `.context/` no commit e no push para o GitHub.
 ```
 
 **Ao abrir a Ferramenta B na mesma pasta:**
@@ -380,7 +378,7 @@ Continue diretamente a próxima ação exata definida em `.context/STATE.md` —
 
 1. Trabalhe sempre em branch dedicada com prefixo Conventional Commits (`feat/`, `fix/`, `refactor/`, `chore/`, `docs/`).
 2. Rode o **Quality Gate completo** listado no `AGENTS.md` do projeto + varredura contra segredos.
-3. Confirme com `git status -sb` e `git diff --stat` que `.context/` permanece ignorado e nenhum dado sensível entrou no stage; adicione arquivos explicitamente (evite `git add .` cego).
+3. Confirme com `git status -sb` e `git diff --stat` que nenhum segredo, `.env*` ou arquivo temporário entrou no stage, e inclua `.context/STATE.md` e `.context/PLAN.md` atualizados (evite `git add .` cego).
 4. Envie a branch (`git push -u origin <branch>`), abra o Pull Request estruturado (`Resumo`, `Arquivos / Componentes impactados`, `Validação`), aguarde checks verdes e finalize com `gh pr merge --squash --delete-branch`, sincronizando a `main` local e limpando `.context/STATE.md` para o próximo ciclo.
 
 ---
@@ -394,7 +392,7 @@ Continue diretamente a próxima ação exata definida em `.context/STATE.md` —
 | **Interoperabilidade** | Symlinks (`ln -s`) ou texto em prosa (*"Leia AGENTS.md"*) | `AGENTS.md` nativo nas 4 IAs + `@AGENTS.md` opcional sem symlinks | Zero chamadas extras da tool `Read`, multiplataforma e zero duplicação de prompt. |
 | **Consumo de Tokens** | Mapa óbvio (`src/`, `tests/`) + scripts redundantes | Regra do Bonsai (≤ 75 linhas só com regras não-óbvias) | Mitiga o risco de inflação de tokens (>20% observados nos cenários do estudo `arXiv:2602.11988`). |
 | **Fluidez e Autonomia** | Trava fixa: *"resuma em 3 linhas e aguarde confirmação"* | Autonomia graduada por risco | Subagentes e tarefas claras fluem sem interrupção; operações críticas continuam protegidas. |
-| **Higiene Git e PRs** | Commits `wip:` de `STATE.md` na branch a cada troca | Memória Dual (`docs/` no Git vs. `.context/` no `.gitignore`) | Troca instantânea via disco local e `main` 100% limpa após *squash & merge*. |
+| **Higiene Git e PRs** | Commits `wip:` manuais só na troca de IA | Memória Dual versionada (`docs/` estrutural + `.context/` operacional) | Estado atualizado após cada solicitação e sempre sincronizado no GitHub (sem segredos). |
 | **Profundidade de Stack** | Esqueleto genérico único com `[comando]` | 4 *Stack Overlays* combináveis (Java, Node, Next, DevSecOps) | O projeto já nasce com regras reais de transações, serverless, IAM OIDC e containers. |
 | **Consistência de Domínio** | Ausente (cada IA nomeia entidades de um jeito) | `docs/GLOSSARY.md` + `docs/DECISIONS.md` com *Armadilhas* | Linguagem ubíqua preservada entre sessões de Claude Code, Antigravity, Codex e OpenCode. |
 | **Postura DevSecOps** | Apenas alerta genérico sobre `.env` | Pinning SHA em CI, S3 native lock, non-root Docker, scanners IaC/CVE | Prevenção ativa de vulnerabilidades de supply-chain, IAM permissivo e drift de estado. |
@@ -454,7 +452,7 @@ Use sempre o wrapper `./mvnw` e confirme saída limpa antes de abrir Pull Reques
 - **Novos módulos, mensageria SQS ou topologia ECS/RDS:** abra `docs/ARCHITECTURE.md`.
 - **Lock de concorrência, idempotência ou armadilhas PostgreSQL/AWS:** consulte `docs/DECISIONS.md`.
 - **Nomenclatura de entidades financeiras e ciclo de cobrança:** siga `docs/GLOSSARY.md`.
-- **Ao pausar ou trocar de IA local:** atualize `.context/STATE.md` (< 60 linhas) e `.context/PLAN.md`.
+- **Ao concluir cada solicitação ou trocar de IA:** atualize `.context/STATE.md` (< 60 linhas, sem segredos) e `.context/PLAN.md`.
 ```
 <!-- validate:case-study-agents-end -->
 
