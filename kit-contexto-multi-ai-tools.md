@@ -236,11 +236,13 @@ CLAUDE.local.md
 *.pfx
 *credentials*.json
 
-# Terraform / Cloud state & variables
+# Terraform / Cloud state, generated imports & variables
 .terraform/
 *.tfstate
 *.tfstate.*
 crash.log
+imports.tf
+!imports.tf.example
 *.tfvars
 !*.tfvars.example
 ```
@@ -288,7 +290,7 @@ Ao inicializar um projeto, o agente seleciona apenas o(s) perfil(is) corresponde
 - **Invariantes para `AGENTS.md`:**
   - **Containers (Docker):** Inicie todo `Dockerfile` com `# syntax=docker/dockerfile:1`, use multi-stage builds com imagens base slim/distroless pinadas, cache BuildKit, `.dockerignore` restritivo (excluindo `.git`, `.env*`, `.context/`, `*.pem`, `*tfstate*`) e execução obrigatória com `USER` não-root + `HEALTHCHECK`.
   - **Kubernetes:** Defina `resources.requests` e `resources.limits`, `readinessProbe`/`livenessProbe`, `securityContext` endurecido (`runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`), RBAC mínimo por workload e zero Secrets em texto plano no Git.
-  - **Terraform & AWS:** Configure state remoto em S3 criptografado com lock nativo (`use_lockfile = true`), trave versões de Terraform e providers (`versions.tf` + `.terraform.lock.hcl`), aplique IAM *least-privilege* sem curingas `*` amplos, autentique pipelines via **OIDC** (zero chaves estáticas `AWS_ACCESS_KEY_ID`) e inclua tags obrigatórias de governança/FinOps (`Environment`, `Service`, `ManagedBy`).
+  - **Terraform & AWS:** Configure state remoto em S3 criptografado com lock nativo (`use_lockfile = true`), trave versões de Terraform e providers (`versions.tf` + `.terraform.lock.hcl`), aplique IAM *least-privilege* sem curingas `*` amplos, autentique pipelines via **OIDC** (zero chaves estáticas `AWS_ACCESS_KEY_ID`), inclua tags obrigatórias de governança/FinOps (`Environment`, `Service`, `ManagedBy`) e mantenha `imports.tf` / `*.tfvars` reais fora do Git (em repos públicos, use apenas `*.example` fictícios, sem IDs reais nem nomes de repos privados).
   - **CI/CD (GitHub Actions DevSecOps):** Pine toda action de terceiros pelo **commit SHA completo de 40 caracteres** acompanhado de comentário da tag (`@<sha> # vX.Y.Z`), declare `permissions:` mínimas por job (`contents: read` por padrão) e passe entradas de eventos não confiáveis via `env:` entre aspas.
 - **Padrão de Referência Verificado (Terraform Backend S3 + GitHub Actions DevSecOps):**
 

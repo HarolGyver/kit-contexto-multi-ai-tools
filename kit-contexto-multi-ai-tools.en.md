@@ -235,11 +235,13 @@ CLAUDE.local.md
 *.pfx
 *credentials*.json
 
-# Terraform / Cloud state & variables
+# Terraform / Cloud state, generated imports & variables
 .terraform/
 *.tfstate
 *.tfstate.*
 crash.log
+imports.tf
+!imports.tf.example
 *.tfvars
 !*.tfvars.example
 ```
@@ -287,7 +289,7 @@ During bootstrap, the active AI selects only the overlay(s) matching the reposit
 - **Invariants for `AGENTS.md`:**
   - **Containers (Docker):** Start every `Dockerfile` with `# syntax=docker/dockerfile:1`, use multi-stage builds with pinned slim/distroless base images, BuildKit cache mounts, a strict `.dockerignore` (excluding `.git`, `.env*`, `.context/`, `*.pem`, `*tfstate*`), non-root `USER`, and `HEALTHCHECK`.
   - **Kubernetes:** Define explicit `resources.requests` and `resources.limits`, `readinessProbe`/`livenessProbe`, hardened `securityContext` (`runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`), workload-scoped RBAC, and zero plaintext Secrets in Git.
-  - **Terraform & AWS:** Store state in encrypted S3 with native locking (`use_lockfile = true`), pin Terraform and provider versions (`versions.tf` + `.terraform.lock.hcl`), enforce least-privilege IAM without broad `*` wildcards, authenticate CI pipelines via **AWS OIDC** (zero static `AWS_ACCESS_KEY_ID` secrets), and apply mandatory FinOps governance tags (`Environment`, `Service`, `ManagedBy`).
+  - **Terraform & AWS:** Store state in encrypted S3 with native locking (`use_lockfile = true`), pin Terraform and provider versions (`versions.tf` + `.terraform.lock.hcl`), enforce least-privilege IAM without broad `*` wildcards, authenticate CI pipelines via **AWS OIDC** (zero static `AWS_ACCESS_KEY_ID` secrets), apply mandatory FinOps governance tags (`Environment`, `Service`, `ManagedBy`), and keep generated `imports.tf` / real `*.tfvars` out of Git (in public repos, commit only sanitized `*.example` files with zero real IDs or private repo names).
   - **CI/CD (GitHub Actions DevSecOps):** Pin every third-party action to a **full 40-character commit SHA** with a version comment (`@<sha> # vX.Y.Z`), declare minimal job-scoped `permissions:` (`contents: read` default), and pass untrusted event fields through quoted `env:` variables.
 - **Verified Reference Pattern (Terraform S3 Native Lock + Hardened GitHub Actions DevSecOps):**
 

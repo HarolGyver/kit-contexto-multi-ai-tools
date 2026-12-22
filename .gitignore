@@ -17,6 +17,8 @@ CLAUDE.local.md
 *.tfstate
 *.tfstate.*
 crash.log
+imports.tf
+!imports.tf.example
 *.tfvars
 !*.tfvars.example
 

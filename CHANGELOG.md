@@ -3,6 +3,11 @@
 Todas as mudanças relevantes deste repositório são documentadas aqui.  
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento semântico.
 
+## [1.3.1] - 2026-12-22
+
+### Segurança
+- Adicionada regra de minimização de dados para IaC em repositórios públicos: `imports.tf` (com `!imports.tf.example`) incluído no `.gitignore` padrão e proibido versionar IDs reais ou nomes de repositórios privados em `*.example`.
+
 ## [1.3.0] - 2026-12-22
 
 ### Alterado
