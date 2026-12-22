@@ -1,4 +1,4 @@
-# 🇧🇷 **Português (BR)** | 🇺🇸 [English](./README.en.md)
+# **Português (BR)** | [English](./README.en.md)
 
 ## Kit Adaptativo de Contexto Multi-IA (Full-Stack & DevSecOps)
 
