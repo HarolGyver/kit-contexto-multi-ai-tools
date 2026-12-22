@@ -3,6 +3,11 @@
 Todas as mudanças relevantes deste repositório são documentadas aqui.  
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento semântico.
 
+## [1.3.2] - 2026-12-22
+
+### Adicionado
+- Regra de **merge com `AGENTS.md` gerado por frameworks** (ex.: `create-next-app` com bloco `<!-- BEGIN:nextjs-agent-rules -->`) na skill `multi-ai-context-kit`, no Overlay Next.js e nos prompts de bootstrap (PT-BR e EN), evitando sobrescrita de docs da versão instalada e sombra por `CLAUDE.md`/`GEMINI.md` duplicado.
+
 ## [1.3.1] - 2026-12-22
 
 ### Segurança
