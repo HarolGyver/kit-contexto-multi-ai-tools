@@ -283,6 +283,7 @@ During bootstrap, the active AI selects only the overlay(s) matching the reposit
   - Enforce semantic HTML, full keyboard navigation, accessible contrast, and Core Web Vitals stability (LCP, INP, CLS).
 - **Boundaries & Security:** UI components never query databases directly; mutations invalidate caches explicitly (`revalidatePath`/`revalidateTag`) and enforce CSP/CSRF protections.
 - **Suggested Quality Gate:** `pnpm lint && pnpm tsc --noEmit && pnpm test && pnpm build`.
+- **Merging with framework-generated `AGENTS.md`:** if a CLI (e.g., `create-next-app`) already created an `AGENTS.md` with a managed block (such as `<!-- BEGIN:nextjs-agent-rules -->`), **keep that block intact** and merge only what the framework does not know (domain invariants, DevSecOps, autonomy, and `docs/` + `.context/` pointers). If the CLI also generated `CLAUDE.md`/`GEMINI.md`, reduce it to `@AGENTS.md` so it never shadows `AGENTS.md`.
 
 ### 4.4 DevSecOps, Containers, Kubernetes, Terraform & AWS Overlay
 
@@ -354,7 +355,7 @@ Read the Meta-Kit at /path/to/kit-contexto-multi-ai-tools/kit-contexto-multi-ai-
 
 Mandatory generation rules:
 1. Verify current stable releases for runtimes, base images, and GitHub Actions against authoritative live sources first (Freshness Gate).
-2. Create only `AGENTS.md` at the repository root (zero symlinks), merging strictly the Stack Overlays matching our real stack and keeping the output **≤ 75 lines** (< 4 KB) with no artificial minimum, zero academic citations, and zero unfilled placeholders.
+2. Create only `AGENTS.md` at the repository root (zero symlinks) — if a framework CLI already generated `AGENTS.md`, **preserve the framework's managed block and merge** without duplicating rules (and reduce any sibling `CLAUDE.md`/`GEMINI.md` to `@AGENTS.md`). Merge strictly the Stack Overlays matching our real stack and keep the output **≤ 75 lines** (< 4 KB) with no artificial minimum, zero academic citations, and zero unfilled placeholders.
 3. Create `docs/ARCHITECTURE.md` tailored to our system boundaries, `docs/DECISIONS.md` only if a real architectural trade-off already exists, and `docs/GLOSSARY.md` if core domain terms are established.
 4. Configure `.gitignore` with DevSecOps hygiene (keeping `.context/` **Git-tracked** for pushes, and ignoring `.env*`, `CLAUDE.local.md`, private keys, and `*.tfstate*`) and initialize `.context/STATE.md` (< 60 lines, zero secrets) and `.context/PLAN.md` for our initial deliverable.
 5. For public repositories, also bootstrap standard governance (`LICENSE` MIT, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `.github/pull_request_template.md`) and a minimal `.github/workflows/ci.yml` running the stack's real Quality Gate with `permissions: contents: read` and live-verified 40-char SHA-pinned GitHub Actions.

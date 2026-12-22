@@ -284,6 +284,7 @@ Ao inicializar um projeto, o agente seleciona apenas o(s) perfil(is) corresponde
   - Garanta HTML semântico, navegação completa por teclado, contraste acessível e estabilidade visual (Core Web Vitals: LCP, INP, CLS).
 - **Fronteiras & Segurança:** Componentes de UI nunca acessam banco diretamente; mutações server-side invalidam cache de forma explícita (`revalidatePath`/`revalidateTag`) e aplicam headers CSP/CSRF adequados.
 - **Quality Gate sugerido:** `pnpm lint && pnpm tsc --noEmit && pnpm test && pnpm build`.
+- **Merge com `AGENTS.md` do framework:** se o CLI (ex.: `create-next-app`) já tiver gerado um `AGENTS.md` com bloco gerenciado (como `<!-- BEGIN:nextjs-agent-rules -->`), **preserve esse bloco intacto** e faça merge apenas do que o framework não cobre (negócio, DevSecOps, autonomia e ponteiros `docs/` + `.context/`). Se o CLI criar também `CLAUDE.md`/`GEMINI.md`, reduza-o a `@AGENTS.md` para não sombrear o `AGENTS.md`.
 
 ### 4.4 Overlay DevSecOps, Containers, Kubernetes, Terraform e AWS
 
@@ -355,7 +356,7 @@ Leia o Meta-Kit em /caminho/para/kit-contexto-multi-ai-tools/kit-contexto-multi-
 
 Regras obrigatórias de geração:
 1. Antes de fixar versões, imagens base ou GitHub Actions, verifique as releases estáveis atuais em fontes oficiais (Freshness Gate).
-2. Crie apenas `AGENTS.md` na raiz (sem symlinks), mesclando somente os Stack Overlays aplicáveis à nossa stack real e mantendo o resultado final em **≤ 75 linhas** (< 4 KB), sem piso artificial, sem citações acadêmicas e sem placeholders vazios.
+2. Crie apenas `AGENTS.md` na raiz (sem symlinks) — se um CLI de framework já tiver criado `AGENTS.md`, **preserve o bloco gerenciado do framework e faça merge** sem duplicar regras (e reduza eventual `CLAUDE.md`/`GEMINI.md` gerado a `@AGENTS.md`). Mescle somente os Stack Overlays aplicáveis à nossa stack real e mantenha o resultado final em **≤ 75 linhas** (< 4 KB), sem piso artificial, sem citações acadêmicas e sem placeholders vazios.
 3. Crie `docs/ARCHITECTURE.md` adaptado à nossa arquitetura, `docs/DECISIONS.md` apenas se já houver decisão arquitetural inicial real, e `docs/GLOSSARY.md` se houver termos centrais de domínio.
 4. Configure `.gitignore` com higiene DevSecOps (mantendo `.context/` **versionado** para subir no push, e ignorando `.env*`, `CLAUDE.local.md`, chaves e `*.tfstate*`) e inicialize `.context/STATE.md` (< 60 linhas, sem segredos) e `.context/PLAN.md` com o plano da primeira entrega.
 5. Para repositórios públicos, crie também a governança padrão (`LICENSE` MIT, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `.github/pull_request_template.md`) e um workflow mínimo `.github/workflows/ci.yml` executando o Quality Gate real da stack com `permissions: contents: read` e Actions pinadas por commit SHA de 40 caracteres verificados ao vivo.
