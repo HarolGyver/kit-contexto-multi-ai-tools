@@ -1,5 +1,4 @@
-# Ephemeral local AI session memory (never committed to Git)
-.context/
+# Local-only AI scratch files (`.context/` is versioned for cross-machine handoff)
 .superpowers/
 CLAUDE.local.md
 

@@ -1,4 +1,4 @@
-# 🇧🇷 **Português (BR)** | 🇺🇸 [English](./README.en.md)
+# **Português (BR)** | [English](./README.en.md)
 
 ## Kit Adaptativo de Contexto Multi-IA (Full-Stack & DevSecOps)
 
@@ -38,15 +38,15 @@ flowchart LR
         KIT["Meta-Kit + Stack Overlays (Java, Node, Next, DevSecOps)"]
     end
 
-    subgraph GitMemory["2. Memoria Permanente no Git (Sobe via PR -> main)"]
+    subgraph GitMemory["2. Memoria Estrutural no Git (docs/)"]
         AGENTS["AGENTS.md (Nucleo Bonsai: <= 75 linhas)"]
         ARCH["docs/ARCHITECTURE.md (Fronteiras & Integracoes)"]
         DEC["docs/DECISIONS.md (ADRs & Armadilhas)"]
         GLOSS["docs/GLOSSARY.md (Vocabulario de Dominio)"]
     end
 
-    subgraph LocalMemory["3. Memoria Efemera Local (.gitignore — Zero WIP Commit)"]
-        STATE[".context/STATE.md (Fotografia da sessao < 60 linhas)"]
+    subgraph LocalMemory["3. Memoria Operacional Versionada no Git (.context/)"]
+        STATE[".context/STATE.md (Atualizado a cada pedido < 60 linhas)"]
         PLAN[".context/PLAN.md (Checklist tatico atual)"]
     end
 
@@ -114,7 +114,7 @@ Segurança e frescor tecnológico (*Freshness Gate*) nascem embutidos nos perfis
 | **OpenCode** | Lê `AGENTS.md` nativamente (`AGENTS.md` sempre vence `CLAUDE.md`, zero duplicação). | Opcional: array `instructions` em `opencode.jsonc`. |
 | **Gemini CLI / Qwen / Kimi** | Qwen atual e Kimi (`${KIMI_AGENTS_MD}`) leem `AGENTS.md` direto. | Para Gemini CLI: `.gemini/settings.json` com `"fileName": ["AGENTS.md", "GEMINI.md"]` ou `GEMINI.md` contendo `@./AGENTS.md`. |
 
-> **Nota importante sobre `.context/STATE.md` e `.gitignore`:** Manter `.context/` no `.gitignore` oculta a pasta apenas de buscas *fuzzy* e seletores interativos `@`, mas **todas as 4 ferramentas principais** leem e gravam `.context/STATE.md` normalmente via suas ferramentas nativas de leitura (`Read` / `read_file` / `read`) porque o caminho exato está declarado no `AGENTS.md`.
+> **Nota importante sobre `.context/` no Git (DevSecOps):** `.context/STATE.md` e `.context/PLAN.md` agora ficam **versionados no Git** (não entram no `.gitignore`) e são atualizados **após cada solicitação concluída**, garantindo que qualquer `git clone`/`git pull` já traga o contexto pronto. Por segurança, **nunca** grave segredos, tokens, dados pessoais ou caminhos absolutos locais nesses arquivos.
 
 ---
 
@@ -147,19 +147,21 @@ Siga todas as regras da Seção 5.1 do Meta-Kit (Freshness Gate, AGENTS.md com �
 
 **O próprio agente fará todo o trabalho pesado:** consultará versões atuais, redigirá o `AGENTS.md` podado sob medida, estruturará `docs/ARCHITECTURE.md` e preparará `.context/` e `.gitignore`.
 
-### Passo 2 — Trocar de Ferramenta de IA no Meio da Tarefa (Zero Commit WIP)
+### Passo 2 — Atualização Contínua e Troca de Ferramenta (Versionado no Git)
 
-Bateu limite de cota ou quer trocar do **Claude Code** para o **Antigravity / Codex / OpenCode**?
+A cada solicitação concluída, o agente atualiza `.context/STATE.md` (< 60 linhas, sem segredos nem caminhos locais) e `.context/PLAN.md`. Ao dar `git push`, esse estado sobe junto para o GitHub.
 
-1. **Antes de sair da IA atual:** peça para atualizar `.context/STATE.md` (< 60 linhas, incluindo o comando e o erro exato caso haja falha aberta) e `.context/PLAN.md`, sem criar commit WIP.
-2. **Ao abrir a próxima IA na mesma pasta:** peça para ler `.context/STATE.md`, `.context/PLAN.md` e `git status -sb` e executar direto a próxima ação exata. *(Veja a simulação completa com código real na Seção 6.2 do [Meta-Kit](./kit-contexto-multi-ai-tools.md)).*
+Para trocar de IA na mesma pasta ou em outra máquina (após `git pull`):
+
+1. Abra a próxima IA (**Antigravity, Claude Code, Codex ou OpenCode**).
+2. Peça para ler `.context/STATE.md`, `.context/PLAN.md` e `git status -sb` e executar direto a próxima ação exata. *(Veja a simulação completa na Seção 6.2 do [Meta-Kit](./kit-contexto-multi-ai-tools.md)).*
 
 ### Passo 3 — Validar e Entregar via Pull Request Limpo
 
 Concluiu a entrega na branch `feat/...`?
 
 1. Rode o **Quality Gate + scanners DevSecOps** definidos no `AGENTS.md`.
-2. Verifique `git status -sb` (notando que `.context/` permanece fora do Git).
+2. Verifique `git status -sb` (confirmando que `.context/STATE.md` e `.context/PLAN.md` estão atualizados e sem segredos, e que nenhum `.env*` entrou).
 3. Envie a branch, abra o Pull Request estruturado (`Resumo`, `Arquivos / Componentes impactados`, `Validação`) e finalize com `gh pr merge --squash --delete-branch`.
 
 ---
@@ -185,7 +187,8 @@ kit-contexto-multi-ai-tools/
 ├── CONTRIBUTING.md                   # Guia de contribuição
 ├── SECURITY.md                       # Política de segurança DevSecOps
 ├── CHANGELOG.md                      # Histórico de versões
-└── .gitignore                        # Proteção DevSecOps (.context/, .env*, *.tfstate*)
+├── .context/                         # Estado e plano atualizados após cada solicitação (versionados no Git)
+└── .gitignore                        # Proteção DevSecOps (.env*, *.tfstate*, CLAUDE.local.md)
 ```
 
 Para validar localmente o que é verificado automaticamente no CI (teto Bonsai `≤ 75` linhas, paridade estrutural PT-BR ↔ EN, integridade dos links relativos, terminologia estrita `DevSecOps`, formato sintático de pinning SHA de 40 caracteres, ausência de placeholders nos exemplos do estudo de caso e arquivos de governança/CI — a verificação ao vivo da existência e atualidade de cada commit SHA na API do GitHub é executada manualmente ou pelo agente no *Freshness Gate*):
@@ -201,10 +204,10 @@ python3 scripts/validate_kit.py --scope all
 - **Por que não copiar as citações científicas (como o artigo da ETH Zurich) para o `AGENTS.md` dos meus projetos?**
   Porque citações educam humanos durante o estudo da arquitetura, mas não mudam a geração de código do modelo em runtime. Elas ficam documentadas neste repositório e fora do `AGENTS.md` das suas aplicações para economizar tokens em todos os turnos.
 - **E se eu precisar usar o projeto em outro computador ou em um agente 100% na nuvem?**
-  Como `.context/` é local, você pode colar o conteúdo enxuto de `.context/STATE.md` na descrição do PR/issue ou enviá-lo em uma branch temporária — **sempre revisando e removendo antes quaisquer segredos, tokens, dados pessoais ou detalhes locais sensíveis**, e limpando o arquivo antes do merge na `main`.
+  Como `.context/STATE.md` e `.context/PLAN.md` são versionados no Git e atualizados a cada solicitação, basta dar `git push` e depois `git clone`/`git pull` na outra máquina — mantendo sempre zero segredos, tokens ou caminhos pessoais nesses arquivos.
 - **Quando devo criar `docs/GLOSSARY.md` e `docs/DECISIONS.md`?**
   Sob demanda (*lazy creation*): crie `GLOSSARY.md` assim que o primeiro conceito de negócio puder gerar ambiguidade de nomes, e registre um item em `DECISIONS.md` apenas quando uma escolha for difícil de reverter, não-óbvia e fruto de trade-off real.
-- **Posso pedir para o agente detectar automaticamente quando minha cota está acabando e salvar `.context/STATE.md`?**
-  Não é confiável isoladamente: agentes de IA **não enxergam** a telemetria de cota/rate-limit antes de tomar um erro `429`, e reescrever `.context/STATE.md` em todo turno desperdiçaria tokens (acelerando justamente o fim da cota). A melhor prática é **handoff por marcos** (ao concluir uma etapa testada, ao travar em um erro não trivial ou quando você avisar que vai trocar de ferramenta), apoiado por commits atômicos frequentes na branch.
+- **Quando devo atualizar `.context/STATE.md` e `.context/PLAN.md`?**
+  Ao finalizar **cada solicitação** (feature, bugfix, refatoração ou ajuste documental), mantendo `.context/STATE.md` abaixo de 60 linhas para troca imediata de agente a qualquer momento.
 - **Qual é o melhor jeito de instalar o kit no Antigravity ou em outros agentes compatíveis com `SKILL.md`?**
   Copie `skills/multi-ai-context-kit/SKILL.md` para sua pasta global de skills (ex.: `~/.gemini/config/skills/multi-ai-context-kit/SKILL.md`). Graças à divulgação progressiva, apenas o nome e a descrição curta ficam carregados no dia a dia — custo mínimo de tokens até você iniciar um projeto novo.

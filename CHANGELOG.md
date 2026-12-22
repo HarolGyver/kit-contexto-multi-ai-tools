@@ -3,6 +3,13 @@
 Todas as mudanças relevantes deste repositório são documentadas aqui.  
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento semântico.
 
+## [1.3.0] - 2026-12-22
+
+### Alterado
+- `.context/STATE.md` e `.context/PLAN.md` passam a ser **versionados no Git** (enviados no `git push` para o GitHub) e **atualizados após cada solicitação concluída**, garantindo portabilidade imediata entre agentes e máquinas.
+- Removido `.context/` do `.gitignore` padrão e reforçado o aviso DevSecOps para nunca gravar segredos, tokens, PII ou caminhos locais sensíveis em `.context/`.
+- `scripts/validate_kit.py` atualizado para garantir que `.context/` permaneça rastreável no Git.
+
 ## [1.2.0] - 2026-12-21
 
 ### Adicionado
